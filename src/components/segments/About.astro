@@ -1,0 +1,96 @@
+---
+import { FaCalendarAlt, FaPhoneAlt } from "react-icons/fa";
+import { site } from "../../data/site";
+---
+
+<section class="section" id="about">
+  <div class="container">
+    <div class="split split--wide-right">
+      <div class="about__media">
+        <div class="media about__photo" data-tilt="4">
+          <img
+            src="/images/opt/financing-requirements-900.webp"
+            srcset="/images/opt/financing-requirements-480.webp 480w, /images/opt/financing-requirements-900.webp 900w"
+            sizes="(min-width: 900px) 480px, 92vw"
+            width="900"
+            height="900"
+            loading="lazy"
+            decoding="async"
+            alt="Happy customers with their vehicle on the Cherokee Auto Sales lot. Financing requirements: Tennessee ID, proof of income, proof of residency"
+          />
+        </div>
+        <div class="about__badge">
+          <span>Est.</span>
+          <strong data-count data-count-from="1950">{site.foundingYear}</strong>
+          <span>Knoxville, TN</span>
+        </div>
+      </div>
+
+      <div>
+        <h2>A Knoxville dealership that puts you first</h2>
+        <div class="about__text">
+          <p>
+            Cherokee Auto Sales offers one of Knoxville, TN's premier selections of pre-owned vehicles: quality cars,
+            pickups, vans and SUVs, hand-picked for our customers. We're a Buy Here Pay Here dealership, which means we
+            finance your vehicle in-house and help you overcome credit challenges with affordable down payments.
+          </p>
+          <p>
+            Count on us for free vehicle history reports, competitive pricing and flexible financing tailored to your
+            needs. Our sales team is committed to personalized service, matching your budget and preferences every time.
+            Whether it's your first visit or your twelfth, we're here to find you the right vehicle at the right price.
+          </p>
+        </div>
+        <div class="btn-row" style="margin-top:2rem">
+          <a class="btn btn--navy" href={site.links.appointment} target="_blank" rel="noopener"><FaCalendarAlt aria-hidden="true" /> Schedule an Appointment</a>
+          <a class="btn btn--outline" href={site.phone.href}><FaPhoneAlt aria-hidden="true" /> {site.phone.display}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style lang="scss">
+  .about__media {
+    position: relative;
+    max-width: 480px;
+    width: 100%;
+    margin-inline: auto;
+    padding: 0 0 1.5rem 0;
+  }
+  .about__photo {
+    aspect-ratio: 1;
+  }
+  .about__badge {
+    position: absolute;
+    right: -0.5rem;
+    bottom: 0;
+    display: grid;
+    justify-items: center;
+    padding: 1rem 1.4rem;
+    border-radius: var(--radius);
+    background: var(--red-600);
+    color: #fff;
+    box-shadow: var(--shadow-lg);
+    line-height: 1.1;
+    span {
+      font-size: var(--fs-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      opacity: 0.9;
+    }
+    strong {
+      font-family: var(--font-display);
+      font-size: 2.4rem;
+      font-weight: 800;
+    }
+    @media (min-width: 1100px) {
+      right: -1.75rem;
+    }
+  }
+  .about__text {
+    display: grid;
+    gap: 1rem;
+    color: var(--ink-2);
+    margin-top: 1rem;
+  }
+</style>

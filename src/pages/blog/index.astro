@@ -1,5 +1,39 @@
 ---
-import Redirect from '../../layouts/Redirect.astro'
+import Layout from "../../layouts/Layout.astro";
+import PageHero from "../../components/ui/PageHero.astro";
+import BlogMenu from "../../components/pieces/BlogMenu.astro";
+import CtaBand from "../../components/ui/CtaBand.astro";
+import { site } from "../../data/site";
+import { getAllPosts } from "../../lib/posts";
+
+const crumbs = [{ name: "Blog", href: "/blog" }];
+const posts = await getAllPosts();
 ---
 
-<Redirect target="/#blog"/>
+<Layout
+  title="Car Buying & Maintenance Blog | Cherokee Auto Sales TN"
+  description="Tips on Buy Here Pay Here financing, oil changes, brakes and keeping your used car on the road, from Cherokee Auto Sales in Knoxville, TN."
+  breadcrumbs={crumbs}
+  schema={[
+    {
+      "@type": "Blog",
+      "@id": `${site.url}/blog#blog`,
+      name: "Cherokee Auto Sales Blog",
+      url: `${site.url}/blog`,
+      publisher: { "@id": `${site.url}/#dealership` },
+      blogPost: posts.map((p) => ({ "@type": "BlogPosting", headline: p.title, url: `${site.url}/blog/${p.slug}` })),
+    },
+  ]}
+>
+  <PageHero
+    breadcrumbs={crumbs}
+    title="Car buying & maintenance tips"
+    lead="Helpful guides on in-house financing and keeping your vehicle running well, from our team on North Broadway."
+  />
+  <section class="section">
+    <div class="container">
+      <BlogMenu standalone={false} />
+    </div>
+  </section>
+  <CtaBand title="Ready for your next car?" text="Browse our inventory or call us. We'll help you find a vehicle and a payment that fits." />
+</Layout>

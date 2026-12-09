@@ -1,106 +1,143 @@
 ---
-import MetaPixel from "../react/Meta";
-import { markdownPath } from '../../data/llms';
+import { markdownPath } from "../../data/llms";
+import { site, dealerSchema } from "../../data/site";
 
 interface Props {
   title: string;
   description: string;
   image?: string;
   canonicalUrl?: string;
+  noindex?: boolean;
+  ogType?: "website" | "article";
+  /** Extra page-level JSON-LD nodes, merged into one @graph with the dealership entity. */
+  schema?: Record<string, unknown>[];
 }
 
-const { title, description } = Astro.props;
-const linkPrefix = Astro.site + import.meta.env.BASE_URL.slice(1, -1);
-const image = linkPrefix + (Astro.props.image || "/images/teaser.png");
-const favicon = linkPrefix + "/images/favicon.png";
+const { title, description, canonicalUrl, noindex = false, ogType = "website", schema = [] } = Astro.props;
+
+const image = new URL(Astro.props.image || "/images/opt/og-cherokee-auto-sales.jpg", site.url).href;
 const markdown = markdownPath(Astro.url.pathname, import.meta.env.BASE_URL);
 
-// Dynamic canonical and Open Graph URL
-const siteBase = "https://cherokeeautosalestn.com";
+// Canonical URLs never carry a trailing slash (matches the URLs already indexed).
 const cleanPath = Astro.url.pathname.replace(/\/$/, "");
-const canonicalURL = Astro.props.canonicalUrl || `${siteBase}${cleanPath || "/"}`;
+const canonicalURL = canonicalUrl || `${site.url}${cleanPath || "/"}`;
+
+const graph = {
+  "@context": "https://schema.org",
+  "@graph": [
+    dealerSchema(),
+    {
+      "@type": "WebSite",
+      "@id": `${site.url}/#website`,
+      url: `${site.url}/`,
+      name: site.name,
+      inLanguage: "en-US",
+      publisher: { "@id": `${site.url}/#dealership` },
+    },
+    ...schema,
+  ],
+};
 ---
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  
-  <!-- 1. Meta Title & Description -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{title}</title>
   <meta name="description" content={description} />
   <meta name="generator" content={Astro.generator} />
   <meta name="google-site-verification" content="a15QYs7MFm1U33fSadgfvbQzeH_SuqviZNDA9T6s-a4" />
+  <meta name="theme-color" content="#021a3d" />
+  <meta name="format-detection" content="telephone=no" />
+  {noindex ? <meta name="robots" content="noindex, nofollow" /> : <meta name="robots" content="index, follow, max-image-preview:large" />}
 
-  <!-- 2. Canonical & Hreflang -->
-  <link rel="canonical" href={canonicalURL} />
-  <link rel="alternate" hreflang="en" href={canonicalURL} />
-  <link rel="alternate" hreflang="x-default" href={canonicalURL} />
+  {/* A noindex page should not also declare a canonical: the two signals conflict. */}
+  {
+    !noindex && (
+      <>
+        <link rel="canonical" href={canonicalURL} />
+        <link rel="alternate" hreflang="en" href={canonicalURL} />
+        <link rel="alternate" hreflang="x-default" href={canonicalURL} />
+      </>
+    )
+  }
 
-  <!-- Icons & Discovery -->
-  <link rel="icon" type="image/x-icon" href={favicon} />
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
+  <link rel="icon" type="image/png" href="/images/favicon.png" />
+  <link rel="apple-touch-icon" href="/images/favicon.png" />
   <link rel="describedby" href={`${import.meta.env.BASE_URL}llms.txt`} type="text/plain" />
   {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
 
-  <!-- 3. Social Media Optimization (Open Graph & Twitter Cards) -->
-  <meta property="og:site_name" content="Cherokee Auto Sales" />
-  <meta property="og:type" content="website" />
+  <!-- Fonts: two families, only the weights in use, swap to avoid invisible text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Resized vehicle photos & Firestore API -->
+  <link rel="preconnect" href="https://wsrv.nl" crossorigin />
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+  />
+
+  <!-- Open Graph / Twitter -->
+  <meta property="og:site_name" content={site.name} />
+  <meta property="og:type" content={ogType} />
   <meta property="og:locale" content="en_US" />
   <meta property="og:url" content={canonicalURL} />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:image" content={image} />
-
+  <meta property="og:image:alt" content={`${site.name} — used cars and in-house financing in Knoxville, TN`} />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
   <meta name="twitter:image" content={image} />
 
-  <!-- 4. Global AutoDealer Schema.org Structured Data -->
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "AutoDealer",
-      "@id": "https://cherokeeautosalestn.com/#dealership",
-      "name": "Cherokee Auto Sales TN",
-      "image": "https://cherokeeautosalestn.com/images/warranty.jpg",
-      "url": "https://cherokeeautosalestn.com",
-      "telephone": "+1-865-687-7100",
-      "priceRange": "$500-$7000",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "3423 North Broadway St",
-        "addressLocality": "Knoxville",
-        "addressRegion": "TN",
-        "postalCode": "37917",
-        "addressCountry": "US"
-      },
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 36.0032478,
-        "longitude": -83.9269679
-      },
-      "openingHoursSpecification": {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": [
-          "Monday",
-          "Tuesday",
-          "Wednesday",
-          "Thursday",
-          "Friday",
-          "Saturday"
-        ],
-        "opens": "09:00",
-        "closes": "18:00"
-      },
-      "sameAs": [
-        "https://www.facebook.com/cherokeeautosales/",
-        "https://www.youtube.com/@cherokeeautosales5096",
-        "https://www.instagram.com/cherokeeautosales/?hl=af"
-      ]
-    }
-  </script>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(graph)} />
 
-  <MetaPixel client:load />
+  <script is:inline>
+    (function (d) {
+      d.classList.add("js");
+      // Motion only for visitors who have not asked for reduced motion. If the motion
+      // script has not started within 3s (blocked or failed), show everything as-is.
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        d.classList.add("motion");
+        setTimeout(function () {
+          if (!window.__motionReady) d.classList.remove("motion");
+        }, 3000);
+      }
+      // Cross-page fade (motion.scss @view-transition): the browser rejects the transition
+      // promise when a page is revealed in a background tab. Harmless; keep it out of the console.
+      function quiet(e) {
+        var t = e.viewTransition;
+        if (t) {
+          t.ready.catch(function () {});
+          t.finished.catch(function () {});
+          t.updateCallbackDone && t.updateCallbackDone.catch(function () {});
+        }
+      }
+      addEventListener("pagereveal", quiet);
+      addEventListener("pageswap", quiet);
+
+      // Google Translate replaces text nodes with its own <font> wrappers. React (inventory,
+      // forms) then tries to remove or insert next to a node that is no longer there and the
+      // whole island crashes, so translated visitors saw no cars. Skip those stale operations.
+      // Known React + Google Translate issue: github.com/facebook/react/issues/11538
+      var N = window.Node && Node.prototype;
+      if (N && !N.__translateSafe) {
+        N.__translateSafe = true;
+        var removeChild = N.removeChild;
+        N.removeChild = function (child) {
+          if (child.parentNode !== this) return child;
+          return removeChild.apply(this, arguments);
+        };
+        var insertBefore = N.insertBefore;
+        N.insertBefore = function (node, ref) {
+          if (ref && ref.parentNode !== this) return node;
+          return insertBefore.apply(this, arguments);
+        };
+      }
+    })(document.documentElement);
+  </script>
 
   <!-- Google Tag Manager (Fiverr 2-19-26) -->
   <script is:inline>
@@ -115,11 +152,9 @@ const canonicalURL = Astro.props.canonicalUrl || `${siteBase}${cleanPath || "/"}
       f.parentNode.insertBefore(j, f);
     })(window, document, "script", "dataLayer", "GTM-54GCCC22");
   </script>
-  <!-- End Google Tag Manager -->
 
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-3Y2HEFV07V"
-  ></script>
+  <!-- Google tag (gtag.js): GA4 + Google Ads, one loader -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-3Y2HEFV07V"></script>
   <script is:inline>
     window.dataLayer = window.dataLayer || [];
     function gtag() {
@@ -127,36 +162,28 @@ const canonicalURL = Astro.props.canonicalUrl || `${siteBase}${cleanPath || "/"}
     }
     gtag("js", new Date());
     gtag("config", "G-3Y2HEFV07V");
-  </script>
-
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=AW-11003569068"
-  ></script>
-  <script is:inline>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() {
-      dataLayer.push(arguments);
-    }
-    gtag("js", new Date());
-
     gtag("config", "AW-11003569068");
   </script>
 
-  <style lang="scss" is:global>
-    :root {
-      --max-width: 1320px;
-      --red: #eb0b2d;
-      --light-blue: #0056b3;
-      --blue: #0b1eeb;
-      --dark-blue: #022759;
-    }
-
-    body {
-      position: relative;
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-    }
-  </style>
-  <base href={import.meta.env.BASE_URL} />
+  <!-- Meta Pixel -->
+  <script is:inline>
+    !(function (f, b, e, v, n, t, s) {
+      if (f.fbq) return;
+      n = f.fbq = function () {
+        n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+      };
+      if (!f._fbq) f._fbq = n;
+      n.push = n;
+      n.loaded = !0;
+      n.version = "2.0";
+      n.queue = [];
+      t = b.createElement(e);
+      t.async = !0;
+      t.src = v;
+      s = b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t, s);
+    })(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+    fbq("init", "360921333213461");
+    fbq("track", "PageView");
+  </script>
 </head>

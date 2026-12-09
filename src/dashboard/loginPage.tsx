@@ -1,124 +1,198 @@
 import React, { useState } from "react";
-import { useFirebase } from "./firebase";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { sendPasswordResetEmail, signInWithEmailAndPassword } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
-import { genUrl } from "./App";
+import { FaEye, FaEyeSlash, FaLock } from "react-icons/fa";
+import { useFirebase } from "./firebase";
+import { appendAuditLog } from "./auditLog";
 
-const LoginPage = ({ onLogin }: { onLogin: () => void }) => {
+const MAX_ATTEMPTS = 5;
+
+const LoginPage = ({ onLogin }: { onLogin: (email?: string) => void }) => {
   const navigate = useNavigate();
+  const { auth } = useFirebase();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [msg, setMsg] = useState("");
-
-  window.onpopstate = () => {
-    navigate(genUrl("login"));
-    // navigate("/");
-  };
-
-  // const usernameRef = useRef<HTMLInputElement | null>(null);
-  // const passwordRef = useRef<HTMLInputElement | null>(null);
-
-  const { auth } = useFirebase();
-
-  const handleLogin = async () => {
-    try {
-      // Attempt to sign in with email and password
-      await signInWithEmailAndPassword(auth, email, password);
-      
-      // If successfully logged in, set a cookie (for demonstration purposes)
-      setLoggedInCookie(); // This function should set a cookie with an expiration time
-      setMsg("Successfully logged in!");
-      onLogin();
-      
-      navigate(genUrl("dashboard"));
-      // Redirect or perform necessary action
-
-      // Redirect or perform necessary actions upon successful login
-      // For demonstration, you can set state or redirect to another page
-    } catch (error) {
-      // Handle login errors
-      console.error('Error signing in:', error);
-      setMsg("Invalid email or password. Please try again.");
-    }
-    // try {
-      // const userCredential = await signInWithEmailAndPassword(
-      //   auth,
-      //   email || usernameRef.current?.value || "",
-      //   password || passwordRef.current?.value || ""
-      // );
-    //   const userEmail = email || (usernameRef.current?.value ?? "");
-    //   const userPassword = password || (passwordRef.current?.value ?? "");
-
-    //   if (!userEmail || !userPassword) {
-    //     setError("Email and password are required.");
-    //     return;
-    //   }
-  
-    //   const userCredential = await signInWithEmailAndPassword(
-    //     auth,
-    //     userEmail,
-    //     userPassword
-    //   );
-    //   const token = await userCredential.user?.getIdToken();
-
-
-    //   if (token) {
-    //     const expirationTime = new Date();
-    //     expirationTime.setTime(expirationTime.getTime() + 30 * 60 * 1000); // 30 minutes from now
-    //     document.cookie = `auth_token=${token};expires=${expirationTime.toUTCString()};path=/`;
-    //     window.location.href = "/dashboard";
-    //   }
-    // } catch (error) {
-    //   console.error("Login error:", error);
-    //   setError("Invalid email or password. Please try again.");
-    // }
-  };
-
+  const [msgOk, setMsgOk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [resetMode, setResetMode] = useState(false);
+  const [attempts, setAttempts] = useState(0);
 
   const setLoggedInCookie = () => {
-    // Example: Setting a cookie that expires in 30 minutes
-    const now = new Date();
-    const expirationTime = new Date(now.getTime() + 30 * 60 * 1000); // 30 minutes
-    document.cookie = `isLoggedIn=true; expires=${expirationTime.toUTCString()}; path=/`;
+    const expirationTime = new Date(Date.now() + 8 * 60 * 60 * 1000);
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `isLoggedIn=true; expires=${expirationTime.toUTCString()}; path=/; SameSite=Lax${secure}`;
   };
 
+  const handleLogin = async () => {
+    if (attempts >= MAX_ATTEMPTS) {
+      setMsgOk(false);
+      setMsg("Too many failed attempts. Please wait a moment or reset your password.");
+      return;
+    }
+    const cleanEmail = email.trim();
+    try {
+      const cred = await signInWithEmailAndPassword(auth, cleanEmail, password);
+      setLoggedInCookie();
+      setAttempts(0);
+      setMsgOk(true);
+      setMsg("Signed in successfully.");
+      appendAuditLog({
+        category: "auth",
+        action: "Signed in",
+        detail: __DASH_PREVIEW__ ? "Preview session started" : "Staff session started",
+        actor: cred.user?.email || cleanEmail,
+      });
+      onLogin(cred.user?.email || cleanEmail);
+      navigate("/", { replace: true });
+    } catch (error) {
+      console.error("Error signing in:", error);
+      setAttempts((n) => n + 1);
+      setMsgOk(false);
+      setMsg("Invalid email or password. Please check your credentials and try again.");
+    }
+  };
+
+  const handleReset = async () => {
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      setMsgOk(false);
+      setMsg("Enter your staff email address first.");
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, cleanEmail);
+      setMsgOk(true);
+      setMsg(`Password reset instructions sent to ${cleanEmail}.`);
+      appendAuditLog({
+        category: "auth",
+        action: "Password reset requested",
+        detail: `Reset link sent to ${cleanEmail}`,
+        actor: cleanEmail,
+      });
+    } catch (error) {
+      console.error("Password reset error:", error);
+      setMsgOk(false);
+      setMsg("Could not send password reset email. Verify the email address and try again.");
+    }
+  };
 
   return (
-    <div style={{ margin: "10px" }}>
-      <h2>Login</h2>
-      {msg && <div style={{ color: "red", fontSize: "20px" }}>{msg}</div>}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          handleLogin();
-        }}
-        id="login-form"
-      >
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          style={{ width: "300px" }}
-          // ref={usernameRef}
-          required
-          id="loginEmail"
-          name="loginEmail"
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          style={{ width: "300px" }}
-          // ref={passwordRef}
-          required
-          id="loginPassword"
-          name="loginPassword"
-        />
-        <button type="submit">Login</button>
-      </form>
+    <div className="login-wrap">
+      <main className="login">
+        <div className="login__brand">
+          <img src="/images/logo.png" alt="" width="46" height="46" />
+          <span>
+            <strong>Cherokee Auto Sales</strong>
+            <small>Staff Operations Portal</small>
+          </span>
+        </div>
+
+        <h1>{resetMode ? "Reset password" : "Sign in"}</h1>
+        <p className="login__lead">
+          {resetMode
+            ? "We will email you a secure link to choose a new password."
+            : "Manage dealership inventory, photos, blog articles, and reports."}
+        </p>
+
+        {__DASH_PREVIEW__ && (
+          <div className="login__preview">
+            <strong>Preview mode:</strong> In-memory sample data only.{" "}
+            <button
+              type="button"
+              className="link-btn"
+              onClick={() => {
+                setEmail("preview@cherokee.test");
+                setPassword("preview-only");
+              }}
+            >
+              Fill preview credentials
+            </button>
+          </div>
+        )}
+
+        {msg && (
+          <div className={`login__msg${msgOk ? " is-ok" : ""}`} role="alert">
+            {msg}
+          </div>
+        )}
+
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setBusy(true);
+            setMsg("");
+            try {
+              if (resetMode) await handleReset();
+              else await handleLogin();
+            } finally {
+              setBusy(false);
+            }
+          }}
+          id="login-form"
+        >
+          <label htmlFor="loginEmail">Email address</label>
+          <input
+            type="email"
+            autoComplete="username"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            id="loginEmail"
+            name="loginEmail"
+            placeholder="staff@cherokeeautosalestn.com"
+          />
+
+          {!resetMode && (
+            <>
+              <label htmlFor="loginPassword">Password</label>
+              <div className="input-group">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  id="loginPassword"
+                  name="loginPassword"
+                  placeholder="Enter your password"
+                />
+                <button
+                  type="button"
+                  className="input-group__toggle"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
+                </button>
+              </div>
+            </>
+          )}
+
+          <button type="submit" className="btn btn--primary login__submit" disabled={busy}>
+            <FaLock aria-hidden="true" />{" "}
+            {busy ? (resetMode ? "Sending…" : "Signing in…") : resetMode ? "Send reset link" : "Sign in"}
+          </button>
+        </form>
+
+        <div className="login__foot">
+          <button
+            type="button"
+            className="link-btn"
+            onClick={() => {
+              setResetMode((v) => !v);
+              setMsg("");
+            }}
+          >
+            {resetMode ? "Back to sign in" : "Forgot password?"}
+          </button>
+          <a className="login__back" href="/">
+            Back to website
+          </a>
+        </div>
+      </main>
     </div>
   );
 };

@@ -1,0 +1,59 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { site } from "../data/site";
+import { FaCar, FaHome, FaPhoneAlt } from "react-icons/fa";
+---
+
+<Layout title="Page Not Found | Cherokee Auto Sales" description="The page you were looking for could not be found." noindex>
+  <section class="nf">
+    <div class="container nf__inner">
+      <p class="nf__code" aria-hidden="true">404</p>
+      <h1>This road doesn't go anywhere</h1>
+      <p class="lead">The page you're looking for may have moved or no longer exists. Let's get you back on track.</p>
+      <div class="btn-row nf__actions">
+        <a class="btn btn--primary btn--lg" href="/used-cars-knoxville"><FaCar aria-hidden="true" /> Browse Inventory</a>
+        <a class="btn btn--outline btn--lg" href="/"><FaHome aria-hidden="true" /> Go to Homepage</a>
+      </div>
+      <p class="nf__call">Need help? Call <a href={site.phone.href}><FaPhoneAlt aria-hidden="true" /> {site.phone.display}</a></p>
+    </div>
+  </section>
+</Layout>
+
+<style lang="scss">
+  .nf {
+    padding-block: clamp(4rem, 3rem + 6vw, 8rem);
+    text-align: center;
+    background: radial-gradient(700px 300px at 50% 0%, var(--surface-3), transparent 70%);
+  }
+  .nf__inner {
+    max-width: 720px;
+  }
+  .nf__code {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(5rem, 3rem + 10vw, 9rem);
+    line-height: 1;
+    color: var(--red-text);
+    letter-spacing: -0.03em;
+  }
+  h1 {
+    margin-block: 0.5rem 1rem;
+  }
+  .nf__actions {
+    justify-content: center;
+    margin-top: 2rem;
+  }
+  .nf__call {
+    margin-top: 1.5rem;
+    color: var(--muted);
+    a {
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      svg {
+        width: 0.85rem;
+      }
+    }
+  }
+</style>

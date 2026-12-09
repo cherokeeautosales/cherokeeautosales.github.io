@@ -3,5 +3,27 @@ import { firebaseConfig } from "../../key.js";
 import App from "../dashboard/App.tsx";
 ---
 
-<link rel="stylesheet" href="/dashboard.css" type = "text/css" />
-<App firebaseConfig={firebaseConfig} client:only="react" />
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Staff Dashboard | Cherokee Auto Sales</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/images/favicon.png" />
+    <script is:inline>
+      (function () {
+        try {
+          var raw = JSON.parse(localStorage.getItem("cherokee-dash-prefs") || "{}");
+          var pref = raw.theme || "system";
+          var dark = pref === "dark" || (pref === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+          if (raw.density) document.documentElement.dataset.density = raw.density;
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="/dashboard.css" type="text/css" />
+  </head>
+  <body>
+    <App firebaseConfig={firebaseConfig} client:only="react" />
+  </body>
+</html>

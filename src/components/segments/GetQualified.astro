@@ -1,68 +1,144 @@
 ---
-import { Row, Col } from "react-bootstrap";
-import QuickLead from "../react/QuickLead";
+import { FaPhoneAlt } from "react-icons/fa";
+import LeadForm from "../ui/LeadForm.astro";
+import { site } from "../../data/site";
+
+interface Props {
+  title?: string;
+  lead?: string;
+}
+const {
+  title = "Get pre-qualified in minutes",
+  lead = "Fill out our short application and our finance team will reach out. We look at your income and where you are today, not just a credit score.",
+} = Astro.props;
 ---
 
-<style lang="scss">
-    .get-qualified {
-        display: flex;
-        flex-direction: row;
-        justify-content: center;
-        align-items: center;
-        gap: 2rem;
-        font-family: "Fira Sans Condensed", sans-serif;
-        width: 100%;
-        padding: 2rem;
-        background: var(--dark-blue);
+<section class="section section--navy qualify" id="get-qualified">
+  <div class="container">
+    <div class="qualify__grid">
+      <div class="qualify__copy" data-reveal="left">
+        <h2>{title}</h2>
+        <p class="lead">{lead}</p>
 
-        div {
-            color: white;
-            text-align: right;
-            font-weight: bold;
+        <ol class="qualify__steps">
+          <li><strong>Apply online</strong><span>Tell us a little about yourself. It only takes a few minutes.</span></li>
+          <li><strong>Talk with our team</strong><span>We review your application in-house. No outside bank.</span></li>
+          <li><strong>Drive home</strong><span>Pick your vehicle and, in most cases, drive it home the same day.</span></li>
+        </ol>
 
-            @media screen and (max-width: 768px) {
-                text-align: center;
-            }
-        }
+        <div class="qualify__bring">
+          <p>What to bring:</p>
+          <ul class="check-list">
+            <li>State ID or driver's license</li>
+            <li>Recent pay stub (proof of income)</li>
+            <li>Proof of residence</li>
+            <li>Your down payment</li>
+          </ul>
+        </div>
 
-        .neo-verify {
-            height: 100%;
-        }
+        <p class="qualify__call">
+          Prefer to talk? <a href={site.phone.href}><FaPhoneAlt aria-hidden="true" /> {site.phone.display}</a>
+        </p>
+      </div>
 
-        .neo-verify-iframe {
-            position: relative;
-            width: 356px;
-            height: 100%;
-            border: none;
-
-            @media screen and (max-width: 768px) {
-                margin-left: 50%;
-                transform: translateX(-50%);
-            }
-        }
-    }
-    .label {
-        font-size: 3rem;
-    }
-    .sublabel {
-        font-size: 2rem;
-    }
-</style>
-
-<section class="get-qualified" id="get-qualified">
-    <Row className="justify-content-center align-items-center">
-        <Col>
-            <div class="label">Get Pre Approved</div>
-            <div class="sublabel">
-                Fill Out Our Application Form To Get Pre-Qualified
-            </div>
-        </Col>
-        <Col class="neo-verify" style={{ height: 650, minWidth: "356px" }}>
-            <!-- <iframe
-                class="neo-verify-iframe"
-                src="https://cherokeeautosalestn.neoverify.com/quick_lead?referral_source=Website&"
-            ></iframe> -->
-            <QuickLead client:load/>
-        </Col>
-    </Row>
+      <div class="qualify__form" data-reveal="right">
+        <LeadForm />
+      </div>
+    </div>
+  </div>
 </section>
+
+<style lang="scss">
+  .qualify__grid {
+    display: grid;
+    gap: clamp(2rem, 1rem + 3vw, 4rem);
+    align-items: start;
+    @media (min-width: 1000px) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .qualify h2 {
+    margin-bottom: 0.85rem;
+  }
+  .qualify__steps {
+    list-style: none;
+    padding: 0;
+    margin-top: 2rem;
+    display: grid;
+    gap: 1.1rem;
+    counter-reset: step;
+    li {
+      counter-increment: step;
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      column-gap: 1rem;
+      &::before {
+        content: counter(step, decimal-leading-zero);
+        grid-row: span 2;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: rgba(235, 11, 45, 0.16);
+        color: #ff6b81;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 1.05rem;
+      }
+    }
+    strong {
+      color: #fff;
+    }
+    span {
+      color: #a9b8cf;
+      font-size: var(--fs-sm);
+    }
+  }
+  .qualify__bring {
+    margin-top: 2rem;
+    padding: 1.25rem 1.4rem;
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    p {
+      color: #fff;
+      font-weight: 650;
+      margin-bottom: 0.75rem;
+    }
+    .check-list {
+      @media (min-width: 520px) {
+        grid-template-columns: 1fr 1fr;
+      }
+      li {
+        color: #dbe5f3;
+        font-size: var(--fs-sm);
+      }
+    }
+  }
+  .qualify__call {
+    margin-top: 1.5rem;
+    color: #a9b8cf;
+    a {
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-left: 0.25rem;
+      svg {
+        width: 0.85rem;
+      }
+      &:hover {
+        color: #ff6b81;
+      }
+    }
+  }
+  .qualify__form {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    padding: 0.5rem;
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5);
+  }
+</style>

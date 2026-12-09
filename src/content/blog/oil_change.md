@@ -1,7 +1,8 @@
 ---
 title: When Should I Get My Oil Changed?
-description: Learn how often you should change your oil and why it's important.
+description: "How often should you change your oil? Learn the factors that affect oil change intervals and how regular oil changes protect your engine."
 icon: FaOilCan
+cover: /images/opt/blog-oil-change
 ---
 
 ## Understanding Oil Changes
@@ -12,7 +13,7 @@ Regular oil changes are crucial to maintaining the health and performance of you
 
 Oil is the lifeblood of your engine. It lubricates the moving parts, reduces friction, and helps keep the engine cool. Over time, oil breaks down and becomes less effective, which can lead to increased engine wear and potential damage.
 
-![Engine Components](/images/blog/oil/engine.jpg)
+<img src="/images/blog/oil/engine.jpg" alt="Engine Components" width="990" height="1262" loading="eager" decoding="async" />
 
 ### Factors Influencing Oil Change Frequency
 
@@ -33,7 +34,7 @@ Oil is the lifeblood of your engine. It lubricates the moving parts, reduces fri
 2. **Oil Color and Consistency**: Dirty or gritty oil is a clear indicator.
 3. **Engine Noise**: Increased noise or knocking sounds can signal insufficient lubrication.
 
-![Oil Check](/images/blog/oil/check.webp)
+<img src="/images/blog/oil/check.webp" alt="Oil Check" width="1024" height="1024" loading="lazy" decoding="async" />
 
 ### General Guidelines
 
@@ -50,7 +51,7 @@ Oil is the lifeblood of your engine. It lubricates the moving parts, reduces fri
 
 Regular oil changes are a simple yet effective way to maintain your vehicle's performance and longevity. By understanding the factors that influence oil change intervals and recognizing the signs that your oil needs changing, you can ensure that your engine remains in optimal condition.
 
-![Happy Car](/images/blog/oil/happy.webp)
+<img src="/images/blog/oil/happy.webp" alt="Happy Car" width="1024" height="1024" loading="lazy" decoding="async" />
 
 Don't forget to check your oil regularly and follow the manufacturer's guidelines for oil changes. Your car will thank you!
 

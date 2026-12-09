@@ -1,0 +1,148 @@
+---
+import type { Post } from "../../lib/posts";
+import * as Icons from "react-icons/fa";
+import { FaArrowRight } from "react-icons/fa";
+
+interface Props {
+  post: Post;
+  titleTag?: "h2" | "h3";
+}
+const { post, titleTag = "h3" } = Astro.props;
+const Title = titleTag;
+
+// Cover photo from front matter (optimized WebP sizes made by scripts/optimize-images.mjs).
+// Articles without one get a branded tile with their icon instead.
+const cover = post.cover;
+// @ts-ignore icon name comes from front-matter
+const Icon = Icons[post.icon] ?? Icons.FaCar;
+---
+
+<article class="post-card">
+  <div class="post-card__media" aria-hidden="true">
+    {
+      cover ? (
+        <img
+          src={`${cover}-640.webp`}
+          srcset={`${cover}-640.webp 640w, ${cover}-960.webp 960w`}
+          sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
+          width="640"
+          height="360"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      ) : post.coverUrl ? (
+        <img src={post.coverUrl} width="640" height="360" alt="" loading="lazy" decoding="async" />
+      ) : (
+        <span class="post-card__tile">
+          <Icon />
+        </span>
+      )
+    }
+  </div>
+  <div class="post-card__body">
+    <Title class="post-card__title"><a href={`/blog/${post.slug}`}>{post.title}</a></Title>
+    <p>{post.description}</p>
+    <span class="post-card__more" aria-hidden="true">Read article <FaArrowRight /></span>
+  </div>
+</article>
+
+<style lang="scss">
+  .post-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), border-color 0.22s;
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+      border-color: #d5dce7;
+    }
+  }
+  .post-card__media {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--navy-900);
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s var(--ease);
+    }
+  }
+  .post-card:hover .post-card__media img {
+    transform: scale(1.04);
+  }
+  .post-card__tile {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(420px 220px at 85% 0%, rgba(212, 10, 41, 0.45), transparent 70%), var(--navy-900);
+    color: rgba(255, 255, 255, 0.92);
+    :global(svg) {
+      width: 64px;
+      height: 64px;
+    }
+  }
+  .post-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: clamp(1.25rem, 1rem + 1vw, 1.6rem);
+    p {
+      flex: 1;
+      margin: 0.5rem 0 1.1rem;
+      color: var(--muted);
+      font-size: var(--fs-sm);
+      line-height: 1.65;
+    }
+  }
+  .post-card__title {
+    font-size: 1.35rem;
+    line-height: 1.25;
+    margin: 0;
+    a {
+      color: var(--navy-900);
+      text-decoration: none;
+      /* The whole card is clickable through the title link's overlay. */
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+      }
+      &:focus-visible {
+        outline: none;
+        &::after {
+          outline: 3px solid #1d4ed8;
+          outline-offset: 2px;
+        }
+      }
+    }
+  }
+  .post-card:hover .post-card__title a {
+    color: var(--red-text);
+  }
+  .post-card__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 700;
+    color: var(--red-text);
+    font-size: var(--fs-sm);
+    :global(svg) {
+      width: 0.8rem;
+      transition: transform 0.2s var(--ease);
+    }
+  }
+  .post-card:hover .post-card__more :global(svg) {
+    transform: translateX(3px);
+  }
+</style>

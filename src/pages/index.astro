@@ -1,30 +1,62 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import MainSegment from "../components/segments/MainSegment.astro";
-import GetQualified from "../components/segments/GetQualified.astro";
-import Testimonials from "../components/segments/Testimonials.astro";
-import ExpectMore from "../components/segments/ExpectMore.astro";
-import Service from "../components/segments/Service.astro";
 import Inventory from "../components/segments/Inventory.astro";
-import Location from "../components/segments/Location.astro";
+import WhyCherokee from "../components/segments/WhyCherokee.astro";
+import Testimonials from "../components/segments/Testimonials.astro";
+import About from "../components/segments/About.astro";
 import Video from "../components/segments/Video.astro";
 import BlogMenu from "../components/pieces/BlogMenu.astro";
-import MetaPixel from "../components/react/Meta";
-
+import LocationBlock from "../components/ui/LocationBlock.astro";
+import FaqList from "../components/ui/FaqList.astro";
+import { homeFaqs, faqSchema } from "../data/faqs";
+import { site } from "../data/site";
+import { FaPhoneAlt } from "react-icons/fa";
 ---
 
-<Layout 
-	title="Used Cars Knoxville TN | In-House Financing | Cherokee Auto"
-	description="Knoxville's premier used car dealer. Cherokee Auto Sales offers dependable pre-owned vehicles, easy in-house financing & low down payments."
+<Layout
+  title="Used Cars Knoxville TN | In-House Financing | Cherokee Auto"
+  description="Knoxville's premier used car dealer. Cherokee Auto Sales offers dependable pre-owned vehicles, easy in-house financing & low down payments."
+  schema={[faqSchema(homeFaqs, `${site.url}/#faq`)]}
 >
-	<MetaPixel />
-	<MainSegment />
-	<GetQualified />
-	<Testimonials />
-	<Video />
-	<ExpectMore />
-	<Service />
-	<Inventory />
-	<Location />
-	<BlogMenu />
+  <MainSegment />
+  <Inventory />
+  <WhyCherokee />
+  <Testimonials />
+  <Video />
+  <About />
+
+  <section class="section section--alt" id="faq">
+    <div class="container">
+      <div class="faq-layout">
+        <div class="section-head" style="margin-bottom:0">
+          <h2>Buy Here Pay Here questions, answered</h2>
+          <p class="lead">Straight answers about financing, down payments and what to bring. Still have a question? Just ask.</p>
+          <div class="btn-row" style="margin-top:1.75rem">
+            <a class="btn btn--navy" href={site.phone.href}><FaPhoneAlt aria-hidden="true" /> {site.phone.display}</a>
+          </div>
+        </div>
+        <FaqList faqs={homeFaqs} openFirst />
+      </div>
+    </div>
+  </section>
+
+  <LocationBlock />
+  <BlogMenu limit={3} />
 </Layout>
+
+<style lang="scss">
+  .faq-layout {
+    display: grid;
+    gap: 2.5rem;
+    @media (min-width: 1000px) {
+      grid-template-columns: 0.8fr 1.2fr;
+      align-items: start;
+      gap: 4rem;
+      .section-head {
+        position: sticky;
+        top: calc(var(--header-h) + 2rem);
+      }
+    }
+  }
+</style>

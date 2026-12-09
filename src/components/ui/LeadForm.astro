@@ -1,0 +1,79 @@
+---
+// NeoVerify pre-qualification form (third-party iframe). Forwards ad-tracking
+// parameters from the page URL and pushes a GTM event when a lead is submitted.
+import { site } from "../../data/site";
+interface Props {
+  height?: number;
+  eager?: boolean;
+}
+const { height = 660, eager = false } = Astro.props;
+---
+
+<div class="lead-form" style={`--lead-h:${height}px`}>
+  <iframe
+    class="lead-form__frame"
+    data-lead-frame
+    data-base={site.links.quickLead}
+    title="Get pre-qualified: Cherokee Auto Sales application form"
+    loading={eager ? "eager" : "lazy"}></iframe>
+  <noscript>
+    <p class="lead-form__fallback">
+      <a href={site.links.quickLead} target="_blank" rel="noopener">Open the pre-qualification form</a>
+    </p>
+  </noscript>
+</div>
+
+<script>
+  const PARAMS = ["utm_medium", "utm_source", "utm_campaign", "utm_term", "gclid", "gbraid", "wbraid"];
+  const ORIGIN = "https://cherokeeautosalestn.neoverify.com";
+
+  const current = new URLSearchParams(window.location.search);
+  const forward = new URLSearchParams();
+  PARAMS.forEach((p) => current.has(p) && forward.set(p, current.get(p) || ""));
+
+  document.querySelectorAll<HTMLIFrameElement>("[data-lead-frame]").forEach((frame) => {
+    const base = frame.dataset.base!;
+    frame.src = forward.toString() ? `${base}?${forward}` : base;
+  });
+
+  const w = window as any;
+  if (!w.__neoLeadListener) {
+    w.__neoLeadListener = true;
+    window.addEventListener("message", (event) => {
+      if (event.origin !== ORIGIN || typeof event.data !== "string") return;
+      if (/neoLeadSubmitted/.test(event.data)) {
+        w.dataLayer = w.dataLayer || [];
+        w.dataLayer.push({ event: "neoApplicationSubmitted" });
+      }
+    });
+  }
+</script>
+
+<style lang="scss">
+  .lead-form {
+    position: relative;
+    width: 100%;
+    height: var(--lead-h);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: #fff
+      linear-gradient(90deg, #f1f4f9 0, #f8fafc 40%, #f1f4f9 80%) 0 0 / 200% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+  .lead-form__frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .lead-form__fallback {
+    padding: 2rem;
+    text-align: center;
+  }
+  @keyframes shimmer {
+    to {
+      background-position: -200% 0;
+    }
+  }
+</style>

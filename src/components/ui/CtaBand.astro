@@ -1,0 +1,47 @@
+---
+import { FaPhoneAlt, FaCar } from "react-icons/fa";
+import { site } from "../../data/site";
+interface Props {
+  title: string;
+  text?: string;
+}
+const { title, text } = Astro.props;
+---
+
+<section class="section section--tight">
+  <div class="container">
+    <div class="cta-band" data-reveal>
+      <div>
+        <h2>{title}</h2>
+        {text && <p>{text}</p>}
+      </div>
+      <div class="btn-row">
+        <a class="btn btn--white btn--lg" href={site.phone.href} data-magnetic><FaPhoneAlt aria-hidden="true" /> Call {site.phone.display}</a>
+        <a class="btn btn--ghost-light btn--lg" href="/used-cars-knoxville"><FaCar aria-hidden="true" /> Browse Inventory</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style lang="scss">
+  .cta-band {
+    display: grid;
+    gap: 1.75rem;
+    align-items: center;
+    padding: clamp(1.75rem, 1rem + 3vw, 3.25rem);
+    border-radius: var(--radius-lg);
+    color: #c9d6e8;
+    background: radial-gradient(600px 300px at 100% 0%, rgba(235, 11, 45, 0.45), transparent 70%), var(--navy-900);
+    box-shadow: var(--shadow-lg);
+    @media (min-width: 960px) {
+      grid-template-columns: 1.3fr auto;
+    }
+    h2 {
+      color: #fff;
+      margin-bottom: 0.6rem;
+    }
+    p {
+      max-width: 60ch;
+    }
+  }
+</style>

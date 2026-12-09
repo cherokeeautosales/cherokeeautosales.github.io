@@ -1,0 +1,56 @@
+---
+import type { Crumb } from "../../layouts/Layout.astro";
+
+interface Props {
+  title: string;
+  /** Optional part of the title rendered in the accent colour. */
+  highlight?: string;
+  lead?: string;
+  breadcrumbs?: Crumb[];
+}
+const { title, highlight, lead, breadcrumbs } = Astro.props;
+const hasAside = Astro.slots.has("aside");
+---
+
+<section class="page-hero">
+  <div class:list={["container", "page-hero__grid", { "has-aside": hasAside }]}>
+    <div class="page-hero__copy">
+      {
+        breadcrumbs && (
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="/">Home</a></li>
+              {breadcrumbs.map((c, i) =>
+                i === breadcrumbs.length - 1 ? <li aria-current="page">{c.name}</li> : <li><a href={c.href}>{c.name}</a></li>
+              )}
+            </ol>
+          </nav>
+        )
+      }
+      <h1>
+        {title}
+        {highlight && <> <span class="highlight">{highlight}</span></>}
+      </h1>
+      {lead && <p class="lead">{lead}</p>}
+      <slot />
+    </div>
+    {hasAside && <div class="page-hero__aside"><slot name="aside" /></div>}
+  </div>
+</section>
+
+<style lang="scss">
+  .page-hero__grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  @media (min-width: 1000px) {
+    .page-hero__grid.has-aside {
+      grid-template-columns: 1.25fr 0.9fr;
+      gap: 4rem;
+    }
+  }
+  .page-hero__copy :global(.btn-row) {
+    margin-top: 1.75rem;
+  }
+</style>

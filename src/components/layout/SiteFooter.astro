@@ -1,0 +1,380 @@
+---
+import { FaPhoneAlt, FaFacebookF, FaInstagram, FaYoutube, FaTiktok, FaMapMarkerAlt, FaDollarSign, FaCalendarAlt, FaDirections } from "react-icons/fa";
+import { site } from "../../data/site";
+
+const icons: Record<string, any> = { Facebook: FaFacebookF, Instagram: FaInstagram, YouTube: FaYoutube, TikTok: FaTiktok };
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer" id="contact">
+  <div class="container">
+    <div class="site-footer__cta">
+      <div>
+        <h2 class="site-footer__cta-title">Drive home with in-house financing.</h2>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn--primary btn--lg" href="/#get-qualified">Get Pre-Qualified</a>
+        <a class="btn btn--ghost-light btn--lg" href={site.phone.href}><FaPhoneAlt aria-hidden="true" /> {site.phone.display}</a>
+      </div>
+    </div>
+
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <a class="brand" href="/" aria-label={`${site.name} home`}>
+          <img src="/images/logo.png" width="32" height="38" alt="" loading="lazy" />
+          <span class="brand__text">
+            <span class="brand__name notranslate" translate="no">Cherokee Auto Sales</span>
+            <span class="brand__tag">Knoxville, TN · Since {site.foundingYear}</span>
+          </span>
+        </a>
+        <p>
+          Knoxville's Buy Here Pay Here dealership on North Broadway. Hand-picked used cars, trucks, vans and SUVs with
+          in-house financing and affordable down payments, for Knoxville and the surrounding counties. You are what
+          matters most.
+        </p>
+        <ul class="social" aria-label="Social media">
+          {
+            site.social.map((s) => {
+              const Icon = icons[s.name];
+              return (
+                <li>
+                  <a href={s.href} target="_blank" rel="noopener" aria-label={`${site.name} on ${s.name}`}>
+                    <Icon aria-hidden="true" />
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </div>
+
+      <nav aria-label="Shop and finance">
+        <h3>Shop &amp; Finance</h3>
+        <ul>
+          <li><a href="/used-cars-knoxville">Used Car Inventory</a></li>
+          <li><a href="/buy-here-pay-here">Buy Here Pay Here Financing</a></li>
+          <li><a href="/buy-here-pay-here-knoxville-tn">Buy Here Pay Here Knoxville</a></li>
+          <li><a href="/bad-credit-car-loans-knoxville">Bad Credit Car Loans</a></li>
+          <li><a href="/#get-qualified">Get Pre-Qualified</a></li>
+          <li><a href="/sell-here">Sell Your Car</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Customer resources">
+        <h3>Customers</h3>
+        <ul>
+          <li><a href={site.links.payment} target="_blank" rel="noopener">Make a Payment</a></li>
+          <li><a href={site.links.appointment} target="_blank" rel="noopener">Book an Appointment</a></li>
+          <li><a href="/#why-cherokee">Service Contract &amp; Benefits</a></li>
+          <li><a href="/#faq">FAQ</a></li>
+          <li><a href="/blog">Blog</a></li>
+          <li><a href={site.links.review} target="_blank" rel="noopener">Leave a Review</a></li>
+        </ul>
+      </nav>
+
+      <div class="site-footer__visit">
+        <h3>Visit Us</h3>
+        <address>
+          <a href={site.links.directions} target="_blank" rel="noopener"><FaMapMarkerAlt aria-hidden="true" /> {site.address.oneLine}</a>
+          <a class="desk-only" href={site.phone.href}><FaPhoneAlt aria-hidden="true" /> {site.phone.display}</a>
+          <a class="desk-only" href={site.links.payment} target="_blank" rel="noopener"><FaDollarSign aria-hidden="true" /> Online payments</a>
+          <a class="desk-only" href={site.links.appointment} target="_blank" rel="noopener"><FaCalendarAlt aria-hidden="true" /> Schedule a visit</a>
+        </address>
+        <!-- Phones: two big tap targets instead of a list of small links. -->
+        <div class="site-footer__quick">
+          <a href={site.phone.href}><FaPhoneAlt aria-hidden="true" /> Call</a>
+          <a href={site.links.directions} target="_blank" rel="noopener"><FaDirections aria-hidden="true" /> Directions</a>
+        </div>
+        <dl class="hours">
+          {
+            site.hours.map((h) => (
+              <div>
+                <dt>{h.days}</dt>
+                <dd>{h.time}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p>© {year} {site.name}. All rights reserved.</p>
+      <p lang="es">¡Nosotros Hablamos Español!</p>
+      <a href="/privacy">Privacy Policy</a>
+    </div>
+  </div>
+
+  <!-- Google Tag Manager (noscript) (Fiverr 2-19-26) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-54GCCC22" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-56T4X86T" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+</footer>
+
+<style lang="scss">
+  .site-footer {
+    background: var(--navy-950);
+    color: #a9b8cf;
+    font-size: var(--fs-sm);
+    padding-top: clamp(2.5rem, 2rem + 2vw, 4rem);
+    padding-bottom: env(safe-area-inset-bottom);
+    a:not(.btn) {
+      color: #d4deec;
+      text-decoration: none;
+      &:hover {
+        color: #fff;
+        text-decoration: underline;
+      }
+    }
+    h3 {
+      color: #fff;
+      font-size: 1.05rem;
+      font-family: var(--font-body);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 1rem;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      gap: 0.25rem;
+      a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+      }
+    }
+  }
+  .site-footer__cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(120deg, var(--red-600), #b3051f 60%, #8f0419);
+    margin-bottom: clamp(2.5rem, 2rem + 2vw, 4rem);
+    box-shadow: 0 30px 60px -30px rgba(235, 11, 45, 0.6);
+    .btn--primary {
+      --btn-bg: #fff;
+      --btn-fg: var(--red-700);
+      box-shadow: none;
+      &:hover {
+        --btn-bg: var(--navy-900);
+        --btn-fg: #fff;
+      }
+    }
+  }
+  .site-footer__cta-title {
+    color: #fff;
+    font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem);
+  }
+  .site-footer__grid {
+    display: grid;
+    gap: 2.25rem;
+    grid-template-columns: 1fr;
+    @media (min-width: 640px) {
+      grid-template-columns: 1fr 1fr;
+    }
+    @media (min-width: 1024px) {
+      grid-template-columns: 1.5fr 1fr 1fr 1.35fr;
+    }
+  }
+  .site-footer__brand {
+    p {
+      margin-block: 1.1rem 1.25rem;
+      max-width: 42ch;
+      line-height: 1.7;
+    }
+  }
+  /* Higher specificity than the footer's generic `ul a` rule (inline-flex, left-aligned),
+     which was pushing each icon to the left edge of its circle. */
+  .site-footer .social {
+    display: flex;
+    gap: 0.6rem;
+    a {
+      display: grid;
+      place-items: center;
+      padding: 0;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: background-color 0.2s, transform 0.2s var(--ease);
+      svg {
+        width: 17px;
+        height: 17px;
+      }
+      &:hover {
+        background: var(--red-600);
+        transform: translateY(-2px);
+        text-decoration: none;
+      }
+    }
+  }
+  address {
+    font-style: normal;
+    display: grid;
+    gap: 0.65rem;
+    margin-bottom: 1.25rem;
+    a {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      svg {
+        margin-top: 0.3em;
+        flex-shrink: 0;
+        color: #ff6b81;
+        width: 0.9rem;
+        height: 0.9rem;
+      }
+    }
+  }
+  .hours {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 0.9rem;
+    display: grid;
+    gap: 0.35rem;
+    div {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    dt {
+      color: #d4deec;
+      white-space: nowrap;
+    }
+    dd {
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+    padding-block: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: var(--fs-xs);
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+    }
+  }
+  @media (max-width: 767px) {
+    .site-footer {
+      padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    }
+  }
+
+  .site-footer__quick {
+    display: none;
+  }
+
+  /* ---------- Phones: compact, centred layout ---------- */
+  @media (max-width: 639px) {
+    .site-footer__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem 1.25rem;
+    }
+    .site-footer__brand,
+    .site-footer__visit {
+      grid-column: 1 / -1;
+    }
+    .site-footer__brand {
+      text-align: center;
+      .brand {
+        justify-content: center;
+      }
+      p {
+        margin-inline: auto;
+        max-width: 34ch;
+        font-size: var(--fs-xs);
+        line-height: 1.65;
+      }
+    }
+    .site-footer .social {
+      justify-content: center;
+    }
+    /* Contact card */
+    .site-footer__visit {
+      order: -1;
+      grid-row: 2;
+      padding: 1.25rem;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      h3 {
+        margin-bottom: 0.75rem;
+      }
+    }
+    address {
+      margin-bottom: 1rem;
+    }
+    .desk-only {
+      display: none !important;
+    }
+    .site-footer__quick {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-bottom: 1.1rem;
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 48px;
+        border-radius: 999px;
+        font-weight: 700;
+        color: #fff;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        svg {
+          width: 1rem;
+          height: 1rem;
+        }
+        &:first-child {
+          background: var(--red-600);
+          border-color: var(--red-600);
+        }
+        &:hover {
+          text-decoration: none;
+        }
+      }
+    }
+    .hours {
+      font-size: var(--fs-xs);
+    }
+    /* Link lists side by side */
+    nav h3 {
+      font-size: 0.8125rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8fa3c0;
+      margin-bottom: 0.5rem;
+    }
+    nav ul {
+      gap: 0;
+      a {
+        min-height: 40px;
+        font-size: var(--fs-xs);
+        line-height: 1.3;
+      }
+    }
+    .site-footer__bottom {
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      gap: 0.15rem;
+      padding-inline: 0;
+      margin-top: 2rem;
+    }
+  }
+</style>

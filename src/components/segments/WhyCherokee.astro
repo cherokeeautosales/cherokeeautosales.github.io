@@ -1,0 +1,121 @@
+---
+import { FaCheckCircle, FaCar, FaThumbsUp, FaCalendarAlt, FaPiggyBank, FaSmileBeam, FaPhoneAlt, FaArrowRight } from "react-icons/fa";
+import { HiMiniWrenchScrewdriver } from "react-icons/hi2";
+import { IoRibbon } from "react-icons/io5";
+import { site } from "../../data/site";
+
+// Benefit list from the dealership's existing "Expect More" section.
+const benefits = [
+  { icon: FaCheckCircle, title: "Cherokee rewards your progress", text: "Keep up with your payments and we'll help you establish or rebuild your credit." },
+  { icon: FaCar, title: "Vehicles you can trust", text: "A hand-picked selection of used cars, trucks, vans and SUVs, with free vehicle history reports." },
+  { icon: FaCalendarAlt, title: "12 month / 12k service contract", text: "A 12-month / 12,000-mile vehicle service contract is available on every vehicle we sell for an additional fee." },
+  { icon: FaPiggyBank, title: "Low down payment options", text: "Affordable down payments and weekly or bi-weekly payment plans built around your pay schedule." },
+  { icon: HiMiniWrenchScrewdriver, title: "Access to our service center", text: "Customers get access to a state-of-the-art service center to keep their vehicle on the road." },
+  { icon: IoRibbon, title: "Amazing referral program", text: "Send friends and family our way and earn rewards. Ask us how you can earn even more." },
+  { icon: FaThumbsUp, title: "Earning your business again and again", text: "Whether it's your first visit or your twelfth, we want to find you the right vehicle at the right price." },
+  { icon: FaSmileBeam, title: "We get everyone approved — 100% approval", text: "100% approval on our in-house financing. We look at your current situation, not your past mistakes, so customers turned down elsewhere get approved here." },
+];
+---
+
+<section class="section" id="why-cherokee">
+  <div class="container">
+    <div class="section-head center">
+      <h2>Expect more from your Knoxville car dealer</h2>
+      <p class="lead">Security and peace of mind come with every purchase. Here's what you get when you buy from us.</p>
+    </div>
+
+    <div class="grid grid--4">
+      {
+        benefits.map(({ icon: Icon, title, text }, i) => (
+          <article class="card card--hover benefit">
+            <span class:list={["icon-badge", { navy: i % 2 === 1 }]}>
+              <Icon aria-hidden="true" />
+            </span>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt" id="service">
+  <div class="container">
+    <div class="split">
+      <div class="media media--square">
+        <img
+          src="/images/opt/service-contract-900.webp"
+          srcset="/images/opt/service-contract-480.webp 480w, /images/opt/service-contract-900.webp 900w"
+          sizes="(min-width: 900px) 560px, 92vw"
+          width="900"
+          height="900"
+          loading="lazy"
+          decoding="async"
+          alt="Cherokee Auto: 12 month / 12,000 mile vehicle service contract and 2 free oil changes"
+        />
+      </div>
+      <div>
+        <h2>12 months / 12,000 miles vehicle service contract</h2>
+        <p class="lead">
+          A 12-month / 12,000-mile vehicle service contract is available for an additional fee on every vehicle we sell,
+          plus 2 free oil changes on every vehicle.
+        </p>
+        <ul class="check-list" style="margin-top:1.5rem">
+          <li>Available on every vehicle we sell for an additional fee</li>
+          <li>Two free oil changes to keep your engine healthy</li>
+          <li>Ask our sales team for the full coverage details</li>
+        </ul>
+        <div class="btn-row" style="margin-top:2rem">
+          <a class="btn btn--navy" href="/used-cars-knoxville">See Our Inventory</a>
+          <a class="btn btn--outline" href={site.phone.href}><FaPhoneAlt aria-hidden="true" /> Ask About Coverage</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="split split--reverse" style="margin-top:clamp(3rem,2rem + 4vw,5.5rem)">
+      <div class="media media--square">
+        <img
+          src="/images/opt/referral-program-900.webp"
+          srcset="/images/opt/referral-program-480.webp 480w, /images/opt/referral-program-900.webp 900w"
+          sizes="(min-width: 900px) 560px, 92vw"
+          width="900"
+          height="900"
+          loading="lazy"
+          decoding="async"
+          alt="Cherokee Auto referral program: earn more"
+        />
+      </div>
+      <div>
+        <h2>Earning your business again and again</h2>
+        <p class="lead">
+          We want your friends and family to experience our customer service. That's why we have one of the best
+          referral programs anywhere. Ask about how you can earn even more.
+        </p>
+        <div class="btn-row" style="margin-top:2rem">
+          <a class="btn btn--primary" href={site.phone.href}><FaPhoneAlt aria-hidden="true" /> Call {site.phone.display}</a>
+          <a class="text-link" href="/#get-qualified">Refer someone to apply <FaArrowRight aria-hidden="true" /></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style lang="scss">
+  .benefit h3 {
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+  .media--square {
+    aspect-ratio: 1;
+    max-width: 560px;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .split .text-link {
+    align-self: center;
+  }
+</style>

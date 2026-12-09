@@ -1,14 +1,39 @@
 ---
-import { Container, Row, Col } from 'react-bootstrap';
-import { InventoryCards } from "../react/InventoryCards"
+import { FaArrowRight } from "react-icons/fa";
+import { InventoryCards } from "../react/InventoryCards";
+import { fetchVehiclesSafe } from "../../lib/vehicles";
+
+const initialVehicles = (await fetchVehiclesSafe()).slice(0, 8);
 ---
 
-<section id="inventory" style={{ background: 'var(--dark-blue)' }}>
-  <Container style={{ padding: '2rem' }}>
-    <Row className="justify-content-center align-items-center">
-      <Col>
-        <InventoryCards client:load/>
-      </Col>
-    </Row>
-  </Container>
+<section class="section section--alt" id="inventory">
+  <div class="container">
+    <div class="inv-head">
+      <div class="section-head" style="margin-bottom:0">
+        <h2>Hand-picked used cars, trucks &amp; SUVs</h2>
+        <p class="lead">Every vehicle is available with Buy Here Pay Here financing. Inventory changes often, so call if you don't see what you need.</p>
+      </div>
+      <a class="text-link" href="/used-cars-knoxville">View all inventory <FaArrowRight aria-hidden="true" /></a>
+    </div>
+    <InventoryCards client:idle limit={8} initialVehicles={initialVehicles} />
+    <div class="inv-more">
+      <a class="btn btn--navy btn--lg" href="/used-cars-knoxville">Search All Inventory</a>
+    </div>
+  </div>
 </section>
+
+<style lang="scss">
+  .inv-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem 2rem;
+    margin-bottom: 2rem;
+  }
+  .inv-more {
+    display: flex;
+    justify-content: center;
+    margin-top: 2.5rem;
+  }
+</style>

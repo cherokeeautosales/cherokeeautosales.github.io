@@ -1,0 +1,842 @@
+---
+import { FaPhoneAlt, FaMapMarkerAlt, FaDollarSign, FaChevronDown, FaClock, FaGlobe, FaSearch } from "react-icons/fa";
+import { site, nav } from "../../data/site";
+
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isActive = (href: string) => {
+  const clean = href.split("#")[0].replace(/\/$/, "") || "/";
+  return clean !== "/" && (path === clean || path.startsWith(clean + "/"));
+};
+---
+
+<div class="topbar">
+  <div class="container topbar__inner">
+    <div class="topbar__group">
+      <a class="topbar__item hide-sm" href={site.links.mapsSearch} target="_blank" rel="noopener">
+        <FaMapMarkerAlt aria-hidden="true" /> {site.address.oneLine}
+      </a>
+      <span class="topbar__item hide-md"><FaClock aria-hidden="true" /> Mon–Fri 9–6 · Sat 9–3</span>
+      <span class="topbar__item topbar__es" lang="es">¡Hablamos Español!</span>
+    </div>
+    <div class="topbar__group">
+      <a class="topbar__item" href={site.links.payment} target="_blank" rel="noopener">
+        <FaDollarSign aria-hidden="true" /> Make a Payment
+      </a>
+      <div class="lang notranslate" translate="no" data-lang>
+        <button class="lang__toggle topbar__item" type="button" aria-expanded="false" aria-controls="lang-panel" aria-haspopup="true">
+          <FaGlobe aria-hidden="true" className="lang__globe" />
+          <img class="lang__flag lang__flag--toggle" data-lang-flag alt="" width="22" height="16" hidden />
+          <span class="lang__current" data-lang-current>English</span>
+          <FaChevronDown aria-hidden="true" className="lang__chev" />
+        </button>
+        <div class="lang__panel" id="lang-panel" role="dialog" aria-label="Translate this page" hidden>
+          <div class="lang__search">
+            <FaSearch aria-hidden="true" />
+            <label class="sr-only" for="lang-search">Search languages</label>
+            <input id="lang-search" type="search" placeholder="Search languages" autocomplete="off" data-lang-search />
+          </div>
+          <div class="lang__scroll">
+            <p class="lang__heading">Popular</p>
+            <ul class="lang__list" data-lang-popular></ul>
+            <p class="lang__heading">All languages</p>
+            <ul class="lang__list" data-lang-all><li class="lang__loading">Loading languages…</li></ul>
+            <p class="lang__empty" data-lang-empty hidden>No matching language.</p>
+          </div>
+          <p class="lang__note">Automatic translation by Google</p>
+        </div>
+        <div id="google_translate_element" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<header class="site-header" id="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="/" aria-label={`${site.name} home`}>
+      <img src="/images/logo.png" width="32" height="38" alt="" />
+      <span class="brand__text">
+        <span class="brand__name notranslate" translate="no">Cherokee Auto Sales</span>
+        <span class="brand__tag">Knoxville, TN · Since {site.foundingYear}</span>
+      </span>
+    </a>
+
+    <nav class="primary-nav" id="primary-nav" aria-label="Main">
+      <ul class="primary-nav__list">
+        {
+          nav.map((item) =>
+            "children" in item ? (
+              <li class="has-menu">
+                <button
+                  class:list={["primary-nav__link", "menu-toggle", { "is-active": item.children.some((c) => isActive(c.href)) }]}
+                  aria-expanded="false"
+                  aria-controls="menu-financing"
+                  type="button"
+                >
+                  {item.label} <FaChevronDown aria-hidden="true" className="chev" />
+                </button>
+                <ul class="submenu" id="menu-financing">
+                  {item.children.map((c) => (
+                    <li>
+                      <a href={c.href} aria-current={isActive(c.href) ? "page" : undefined}>
+                        <span class="submenu__label">{c.label}</span>
+                        <span class="submenu__note">{c.note}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ) : (
+              <li>
+                <a
+                  class:list={["primary-nav__link", { "is-active": isActive(item.href) }]}
+                  href={item.href}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            )
+          )
+        }
+      </ul>
+      <div class="primary-nav__mobile-cta">
+        <a class="btn btn--primary btn--block btn--lg" href="/#get-qualified">Get Pre-Qualified</a>
+        <a class="btn btn--ghost-light btn--block btn--lg" href={site.phone.href}><FaPhoneAlt aria-hidden="true" /> {site.phone.display}</a>
+        <p class="primary-nav__address">{site.address.oneLine}</p>
+      </div>
+    </nav>
+
+    <div class="site-header__actions">
+      <a class="header-phone" href={site.phone.href} aria-label={`Call or text ${site.phone.display}`}>
+        <span class="header-phone__icon"><FaPhoneAlt aria-hidden="true" /></span>
+        <span class="header-phone__text"><small>Call or text</small><span class="header-phone__num notranslate" translate="no">{site.phone.display}</span></span>
+      </a>
+      <a class="btn btn--primary btn--sm header-cta" href="/#get-qualified">Get Pre-Qualified</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.getElementById("site-header");
+  const toggle = document.querySelector<HTMLButtonElement>(".nav-toggle");
+  const navEl = document.getElementById("primary-nav");
+
+  const setMenu = (open: boolean) => {
+    if (open && header) document.documentElement.style.setProperty("--nav-top", `${header.getBoundingClientRect().bottom}px`);
+    toggle?.setAttribute("aria-expanded", String(open));
+    toggle?.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    navEl?.classList.toggle("is-open", open);
+    document.body.classList.toggle("nav-open", open);
+  };
+  toggle?.addEventListener("click", () => setMenu(toggle.getAttribute("aria-expanded") !== "true"));
+  navEl?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+
+  // Dropdowns: click/tap toggles; Escape and outside clicks close.
+  document.querySelectorAll<HTMLButtonElement>(".menu-toggle").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", String(open));
+    });
+  });
+  document.addEventListener("click", (e) => {
+    document.querySelectorAll<HTMLButtonElement>(".menu-toggle[aria-expanded='true']").forEach((btn) => {
+      if (!btn.parentElement?.contains(e.target as Node)) btn.setAttribute("aria-expanded", "false");
+    });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    document.querySelectorAll<HTMLButtonElement>(".menu-toggle[aria-expanded='true']").forEach((btn) => {
+      btn.setAttribute("aria-expanded", "false");
+      btn.focus();
+    });
+    if (navEl?.classList.contains("is-open")) {
+      setMenu(false);
+      toggle?.focus();
+    }
+  });
+  window.matchMedia("(min-width: 1100px)").addEventListener("change", (m) => m.matches && setMenu(false));
+
+  // Elevate header once the page scrolls.
+  const onScroll = () => header?.classList.toggle("is-scrolled", window.scrollY > 8);
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // Google Translate (existing feature) behind a custom, readable language picker.
+  // Google's own widget renders a hidden <select class="goog-te-combo">; the picker drives it.
+  const POPULAR: [string, string][] = [
+    ["en", "English"], ["es", "Español"], ["zh-CN", "中文 (简体)"], ["vi", "Tiếng Việt"], ["ar", "العربية"],
+    ["ko", "한국어"], ["fr", "Français"], ["de", "Deutsch"], ["hi", "हिन्दी"], ["bn", "বাংলা"],
+    ["pt", "Português"], ["ru", "Русский"], ["tl", "Filipino"], ["ja", "日本語"],
+  ];
+  const langRoot = document.querySelector<HTMLElement>("[data-lang]");
+  const langBtn = langRoot?.querySelector<HTMLButtonElement>(".lang__toggle");
+  const langPanel = langRoot?.querySelector<HTMLElement>(".lang__panel");
+  const langCurrent = langRoot?.querySelector<HTMLElement>("[data-lang-current]");
+  const langSearch = langRoot?.querySelector<HTMLInputElement>("[data-lang-search]");
+  const popularList = langRoot?.querySelector<HTMLUListElement>("[data-lang-popular]");
+  const allList = langRoot?.querySelector<HTMLUListElement>("[data-lang-all]");
+  const emptyMsg = langRoot?.querySelector<HTMLElement>("[data-lang-empty]");
+
+  const nativeName = (code: string, fallback = code) => {
+    try {
+      const n = new Intl.DisplayNames([code], { type: "language" }).of(code);
+      return n && n !== code ? n.charAt(0).toLocaleUpperCase(code) + n.slice(1) : fallback;
+    } catch {
+      return fallback;
+    }
+  };
+  // Browsers know most language names; for the few they don't (e.g. "ace"), use Google's own
+  // English label for that language, never the raw code.
+  const englishName = (code: string, fallback = code) => {
+    try {
+      const n = new Intl.DisplayNames(["en"], { type: "language" }).of(code);
+      return n && n.toLowerCase() !== code.toLowerCase() ? n : fallback;
+    } catch {
+      return fallback;
+    }
+  };
+  const known = new Map<string, string>();
+  const currentLang = () => {
+    const m = document.cookie.match(/(?:^|;\s*)googtrans=\/[^/]*\/([^;]+)/);
+    return m ? decodeURIComponent(m[1]) : "en";
+  };
+  const labelFor = (code: string) => POPULAR.find(([c]) => c === code)?.[1] ?? known.get(code) ?? nativeName(code);
+
+
+  // Flag shown beside each language. A language is not a country, so each points to the country
+  // where most speakers live (Spanish -> Mexico for our Knoxville customers). Languages without a
+  // clear single country (Esperanto, Basque, Kurdish, Tibetan, Yiddish...) keep a code badge instead.
+  const FLAGS: Record<string, string> = {
+    en: "us", es: "mx", "zh-CN": "cn", "zh-TW": "tw", vi: "vn", ar: "sa", ko: "kr", fr: "fr", de: "de",
+    hi: "in", bn: "bd", pt: "br", ru: "ru", tl: "ph", fil: "ph", ja: "jp", af: "za", sq: "al", am: "et",
+    hy: "am", as: "in", ay: "bo", az: "az", bm: "ml", be: "by", bho: "in", bs: "ba", bg: "bg", ca: "ad",
+    ceb: "ph", ny: "mw", hr: "hr", cs: "cz", da: "dk", dv: "mv", doi: "in", nl: "nl", et: "ee", ee: "gh",
+    fi: "fi", ka: "ge", el: "gr", gn: "py", gu: "in", ht: "ht", ha: "ng", haw: "us-hi", iw: "il", he: "il",
+    hu: "hu", is: "is", ig: "ng", ilo: "ph", id: "id", ga: "ie", it: "it", jw: "id", jv: "id", kn: "in",
+    kk: "kz", km: "kh", rw: "rw", gom: "in", kri: "sl", ky: "kg", lo: "la", la: "va", lv: "lv", ln: "cd",
+    lt: "lt", lg: "ug", lb: "lu", mk: "mk", mai: "in", mg: "mg", ms: "my", ml: "in", mt: "mt", mi: "nz",
+    mr: "in", "mni-Mtei": "in", lus: "in", mn: "mn", my: "mm", ne: "np", no: "no", or: "in", om: "et",
+    ps: "af", fa: "ir", pl: "pl", pa: "in", qu: "pe", ro: "ro", sm: "ws", sa: "in", gd: "gb-sct",
+    nso: "za", sr: "rs", st: "ls", sn: "zw", sd: "pk", si: "lk", sk: "sk", sl: "si", so: "so", su: "id",
+    sw: "tz", sv: "se", tg: "tj", ta: "in", tt: "ru", te: "in", th: "th", ti: "er", ts: "za", tr: "tr",
+    tk: "tm", ak: "gh", uk: "ua", ur: "pk", uz: "uz", cy: "gb-wls", xh: "za", yo: "ng", zu: "za",
+    ace: "id", ach: "ug", alz: "ug", awa: "in", ba: "ru", bal: "pk", ban: "id", bbc: "id", btx: "id",
+    bts: "id", bem: "zm", bew: "id", bik: "ph", bua: "ru", yue: "hk", ch: "gu", ce: "ru", chk: "fm",
+    cv: "ru", prs: "af", "fa-AF": "af", dyu: "bf", dz: "bt", fo: "fo", fj: "fj", fon: "bj", ff: "sn",
+    gaa: "gh", kl: "gl", hil: "ph", iba: "my", jam: "jm", kac: "mm", kek: "gt", kg: "cd", kha: "in",
+    cnh: "mm", trp: "in", kv: "ru", ktu: "cd", ltg: "lv", li: "nl", lmo: "it", luo: "ke", mad: "id",
+    mak: "id", "ms-Arab": "my", mam: "gt", gv: "im", mh: "mh", mwr: "in", mfe: "mu", chm: "ru", min: "id",
+    nr: "za", new: "np", nus: "ss", pam: "ph", pap: "cw", pag: "ph", rn: "bi", sah: "ru", sg: "cf",
+    sat: "in", se: "no", scn: "it", shn: "mm", szl: "pl", ss: "sz", tet: "tl", tiv: "ng", tpi: "pg",
+    to: "to", tn: "bw", tcy: "in", tum: "mw", tyv: "ru", udm: "ru", ve: "za", vec: "it", war: "ph",
+    wo: "sn", yua: "mx", zap: "mx", "ndc-ZW": "zw", sus: "gn", nhe: "mx", hrx: "br", "pa-Arab": "pk",
+    ndc: "zw", ber: "ma", "ber-Latn": "ma", bci: "ci", kr: "ng", ks: "in",
+  };
+  const flagUrl = (cc: string) => `https://flagcdn.com/${cc}.svg`;
+
+  const CHECK =
+    '<svg class="lang__check" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M173.9 439.4 7.5 273c-10-10-10-26.2 0-36.2l36.2-36.2c10-10 26.2-10 36.2 0L192 312.7 432.1 72.6c10-10 26.2-10 36.2 0l36.2 36.2c10 10 10 26.2 0 36.2L210.1 439.4c-10 10-26.2 10-36.2 0z"/></svg>';
+  const makeItem = (code: string, label: string, en = englishName(code)) => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    known.set(code, label);
+    b.type = "button";
+    b.className = "lang__option";
+    b.dataset.code = code;
+    b.dataset.search = `${label} ${en} ${code}`.toLowerCase();
+    const cc = FLAGS[code];
+    b.innerHTML = cc
+      ? `<img class="lang__flag" src="${flagUrl(cc)}" alt="" width="28" height="20" loading="lazy" decoding="async" /><span class="lang__name"></span><span class="lang__en"></span>${CHECK}`
+      : `<span class="lang__badge" aria-hidden="true"></span><span class="lang__name"></span><span class="lang__en"></span>${CHECK}`;
+    // No flag: short code badge instead, e.g. "eo" -> "EO".
+    const badge = b.querySelector<HTMLElement>(".lang__badge");
+    if (badge) badge.textContent = code.split("-")[0].slice(0, 3).toUpperCase();
+    const name = b.querySelector(".lang__name") as HTMLElement;
+    name.textContent = label;
+    name.lang = code;
+    const same = en.toLowerCase() === label.toLowerCase() || en.toLowerCase() === code.toLowerCase();
+    (b.querySelector(".lang__en") as HTMLElement).textContent = same ? "" : en;
+    li.appendChild(b);
+    return li;
+  };
+  const markSelected = () => {
+    const cur = currentLang();
+    if (langCurrent) langCurrent.textContent = labelFor(cur);
+    // Button shows the current language's flag, or the globe when there is none.
+    const tFlag = langRoot?.querySelector<HTMLImageElement>("[data-lang-flag]");
+    const globe = langRoot?.querySelector<SVGElement>(".lang__globe");
+    const cc = FLAGS[cur];
+    if (tFlag) {
+      if (cc) tFlag.src = flagUrl(cc);
+      tFlag.hidden = !cc;
+    }
+    globe?.style.setProperty("display", cc ? "none" : "");
+    langRoot
+      ?.querySelectorAll<HTMLButtonElement>(".lang__option")
+      .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.code === cur)));
+  };
+  POPULAR.forEach(([c, l]) => popularList?.appendChild(makeItem(c, l)));
+  markSelected();
+
+  const getCombo = () => document.querySelector<HTMLSelectElement>("select.goog-te-combo");
+  let allBuilt = false;
+  const buildAll = () => {
+    const combo = getCombo();
+    if (allBuilt || !combo || combo.options.length < 2 || !allList) return allBuilt;
+    const popular = new Set(POPULAR.map(([c]) => c));
+    const items = [...combo.options]
+      .filter((o) => o.value && !popular.has(o.value))
+      .map((o) => {
+        const en = englishName(o.value, o.text.trim());
+        return { code: o.value, en, label: nativeName(o.value, en) };
+      })
+      .sort((a, b) => a.en.localeCompare(b.en, "en"));
+    allList.innerHTML = "";
+    items.forEach((it) => allList.appendChild(makeItem(it.code, it.label, it.en)));
+    allBuilt = true;
+    markSelected();
+    filter();
+    return true;
+  };
+
+  let pending: string | null = null;
+  const clearCookie = () => {
+    const exp = ";expires=Thu, 01 Jan 1970 00:00:00 GMT";
+    document.cookie = `googtrans=;path=/${exp}`;
+    document.cookie = `googtrans=;path=/;domain=${location.hostname}${exp}`;
+    document.cookie = `googtrans=;path=/;domain=.${location.hostname}${exp}`;
+  };
+  const applyLang = (code: string) => {
+    if (code === currentLang()) return;
+    if (code === "en") {
+      // Restoring the original page is most reliable with a clean reload.
+      clearCookie();
+      location.reload();
+      return;
+    }
+    if (langCurrent) langCurrent.textContent = labelFor(code);
+    const combo = getCombo();
+    if (!combo) {
+      pending = code;
+      loadTranslate();
+      return;
+    }
+    combo.value = code;
+    combo.dispatchEvent(new Event("change"));
+    // Google occasionally ignores the first change event; nudge it once more.
+    setTimeout(() => {
+      if (!/translated/.test(document.documentElement.className)) combo.dispatchEvent(new Event("change"));
+      markSelected();
+    }, 800);
+  };
+
+  function filter() {
+    const q = (langSearch?.value || "").trim().toLowerCase();
+    let shown = 0;
+    langRoot?.querySelectorAll<HTMLButtonElement>(".lang__option").forEach((b) => {
+      const hit = !q || (b.dataset.search || "").includes(q);
+      (b.parentElement as HTMLElement).hidden = !hit;
+      if (hit) shown++;
+    });
+    langRoot?.querySelectorAll<HTMLElement>(".lang__heading").forEach((h) => (h.hidden = !!q));
+    if (emptyMsg) emptyMsg.hidden = shown > 0;
+  }
+
+  const openLang = (open: boolean) => {
+    if (!langBtn || !langPanel) return;
+    langBtn.setAttribute("aria-expanded", String(open));
+    langPanel.hidden = !open;
+    if (open) {
+      loadTranslate();
+      buildAll();
+      requestAnimationFrame(() => langSearch?.focus());
+    } else if (langSearch) {
+      langSearch.value = "";
+      filter();
+    }
+  };
+  langBtn?.addEventListener("click", () => openLang(langPanel?.hidden ?? true));
+  langSearch?.addEventListener("input", filter);
+  langRoot?.addEventListener("click", (e) => {
+    const opt = (e.target as HTMLElement).closest<HTMLButtonElement>(".lang__option");
+    if (!opt?.dataset.code) return;
+    openLang(false);
+    langBtn?.focus();
+    applyLang(opt.dataset.code);
+  });
+  document.addEventListener("click", (e) => {
+    if (langPanel && !langPanel.hidden && !langRoot?.contains(e.target as Node)) openLang(false);
+  });
+  langRoot?.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && langPanel && !langPanel.hidden) {
+      openLang(false);
+      langBtn?.focus();
+    }
+  });
+
+  // Loaded when the browser is idle (or on first use) so it never blocks rendering.
+  function loadTranslate() {
+    if (document.getElementById("google-translate-script")) return;
+    (window as any).googleTranslateElementInit = () => {
+      const g = (window as any).google;
+      new g.translate.TranslateElement({ pageLanguage: "en", autoDisplay: false }, "google_translate_element");
+      // Wait for Google to render its language <select>, then fill the picker.
+      let tries = 0;
+      const t = setInterval(() => {
+        if (buildAll() || ++tries > 50) {
+          clearInterval(t);
+          if (pending && getCombo()) {
+            const p = pending;
+            pending = null;
+            applyLang(p);
+          }
+        }
+      }, 200);
+    };
+    const s = document.createElement("script");
+    s.id = "google-translate-script";
+    s.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit&hl=en";
+    s.async = true;
+    document.body.appendChild(s);
+  }
+  if ("requestIdleCallback" in window) (window as any).requestIdleCallback(loadTranslate, { timeout: 3000 });
+  else setTimeout(loadTranslate, 1500);
+</script>
+
+<style lang="scss" is:global>
+  .topbar {
+    background: var(--navy-950);
+    color: #b8c6db;
+    font-size: var(--fs-xs);
+    &__inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      min-height: 44px;
+    }
+    &__group {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      min-width: 0;
+    }
+    &__item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 32px; /* comfortable touch target */
+      color: inherit;
+      text-decoration: none;
+      white-space: nowrap;
+      svg {
+        width: 0.85rem;
+        height: 0.85rem;
+        color: #ff6b81;
+      }
+    }
+    a.topbar__item:hover {
+      color: #fff;
+    }
+    &__es {
+      color: #fff;
+      font-weight: 600;
+    }
+    @media (max-width: 899px) {
+      .hide-md {
+        display: none;
+      }
+    }
+    @media (max-width: 699px) {
+      .hide-sm {
+        display: none;
+      }
+    }
+    @media (max-width: 380px) {
+      &__es {
+        display: none;
+      }
+    }
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    /* Solid background: a backdrop-filter here would trap the fixed mobile drawer inside the header. */
+    background: var(--navy-900);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    transition: box-shadow 0.25s var(--ease), background-color 0.25s;
+    &.is-scrolled {
+      box-shadow: 0 10px 30px -12px rgba(1, 15, 36, 0.6);
+    }
+    &__inner {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      min-height: var(--header-h);
+    }
+    &__actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-left: auto;
+    }
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    text-decoration: none;
+    color: #fff;
+    flex-shrink: 0;
+    img {
+      width: 32px;
+      height: 38px;
+    }
+    &__text {
+      display: grid;
+      line-height: 1.05;
+    }
+    &__name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.3rem;
+      letter-spacing: 0.01em;
+    }
+    &__tag {
+      font-size: var(--fs-caption);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-navy-muted);
+      margin-top: 3px;
+    }
+    &:hover {
+      color: #fff;
+    }
+  }
+
+  .primary-nav__list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+  }
+  .primary-nav__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.55rem 0.8rem;
+    border: 0;
+    background: none;
+    border-radius: 8px;
+    color: #dbe4f1;
+    font-weight: 550;
+    font-size: 0.95rem;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.15s, background-color 0.15s;
+    .chev {
+      width: 0.7rem;
+      height: 0.7rem;
+      transition: transform 0.2s var(--ease);
+    }
+    &:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.07);
+    }
+    &.is-active {
+      color: #fff;
+      &::after {
+        content: "";
+        position: absolute;
+        left: 0.8rem;
+        right: 0.8rem;
+        bottom: 2px;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--red-600);
+      }
+    }
+  }
+  .menu-toggle[aria-expanded="true"] .chev {
+    transform: rotate(180deg);
+  }
+  .has-menu {
+    position: relative;
+  }
+  .submenu {
+    list-style: none;
+    padding: 0.5rem;
+    margin: 0;
+    a {
+      display: grid;
+      gap: 0.1rem;
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background-color 0.15s;
+    }
+    &__label {
+      font-weight: 600;
+      color: var(--navy-900);
+      font-size: 0.95rem;
+    }
+    &__note {
+      font-size: var(--fs-xs);
+      color: var(--muted);
+    }
+    a:hover,
+    a[aria-current="page"] {
+      background: var(--surface-2);
+      .submenu__label {
+        color: var(--red-text);
+      }
+    }
+  }
+
+  .header-phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    &__icon {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      svg {
+        width: 15px;
+        height: 15px;
+      }
+    }
+    &__text {
+      display: grid;
+      line-height: 1.15;
+      font-size: 0.98rem;
+      white-space: nowrap;
+      small {
+        font-weight: 500;
+        font-size: var(--fs-caption);
+        color: var(--on-navy-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+    }
+    &:hover {
+      color: #fff;
+      .header-phone__icon {
+        background: var(--red-600);
+      }
+    }
+  }
+
+  .nav-toggle {
+    display: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: transparent;
+    padding: 0 12px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    span {
+      display: block;
+      height: 2px;
+      border-radius: 2px;
+      background: #fff;
+      transition: transform 0.25s var(--ease), opacity 0.2s;
+    }
+    &[aria-expanded="true"] {
+      span:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+      }
+      span:nth-child(2) {
+        opacity: 0;
+      }
+      span:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+      }
+    }
+  }
+  .primary-nav__mobile-cta {
+    display: none;
+  }
+
+  /* Desktop */
+  @media (min-width: 1100px) {
+    .primary-nav {
+      margin-left: auto;
+    }
+    .submenu {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 50%;
+      width: 310px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--line);
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, 6px);
+      transition: opacity 0.18s, transform 0.18s var(--ease), visibility 0.18s;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: -12px 0 auto;
+        height: 12px;
+      }
+    }
+    .has-menu:hover .submenu,
+    .has-menu:focus-within .submenu,
+    .menu-toggle[aria-expanded="true"] + .submenu {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+    }
+    .site-header__actions {
+      margin-left: 0.5rem;
+    }
+  }
+  @media (min-width: 1100px) and (max-width: 1259px) {
+    .header-phone__text {
+      display: none;
+    }
+  }
+  /* Translated labels run much longer than English. While a translation is active, keep the
+     header inside the screen: show only the phone icon and let long labels wrap neatly. */
+  @media (min-width: 1100px) {
+    html:is(.translated-ltr, .translated-rtl) {
+      .header-phone__text {
+        display: none;
+      }
+      .primary-nav__link {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.2;
+        padding-inline: 0.6rem;
+      }
+      .header-cta {
+        white-space: normal;
+        max-width: 11rem;
+        line-height: 1.2;
+        text-align: center;
+      }
+    }
+  }
+
+  /* Mobile / tablet drawer */
+  @media (max-width: 1099px) {
+    .nav-toggle {
+      display: inline-flex;
+    }
+    .primary-nav {
+      position: fixed;
+      inset: var(--nav-top, var(--header-h)) 0 0 0;
+      background: var(--navy-900);
+      padding: 1rem var(--gutter) 2rem;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      transform: translateX(100%);
+      visibility: hidden;
+      transition: transform 0.3s var(--ease), visibility 0.3s;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      &.is-open {
+        transform: none;
+        visibility: visible;
+      }
+    }
+    .primary-nav__list {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      > li {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+    }
+    .primary-nav__link {
+      width: 100%;
+      justify-content: space-between;
+      padding: 1rem 0.25rem;
+      font-size: 1.1rem;
+      border-radius: 0;
+      &:hover {
+        background: none;
+      }
+      &.is-active::after {
+        display: none;
+      }
+      &.is-active {
+        color: #ff6b81;
+      }
+    }
+    .submenu {
+      display: none;
+      padding: 0 0 0.75rem;
+      .menu-toggle[aria-expanded="true"] + & {
+        display: block;
+      }
+      a {
+        padding: 0.65rem 0.75rem;
+      }
+      &__label {
+        color: #fff;
+      }
+      &__note {
+        color: var(--on-navy-muted);
+      }
+      a:hover,
+      a[aria-current="page"] {
+        background: rgba(255, 255, 255, 0.06);
+      }
+    }
+    .primary-nav__mobile-cta {
+      display: grid;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+    .primary-nav__address {
+      text-align: center;
+      font-size: var(--fs-sm);
+      color: var(--on-navy-muted);
+    }
+    body.nav-open {
+      overflow: hidden;
+    }
+  }
+  @media (max-width: 767px) {
+    .header-phone__text,
+    .header-cta {
+      display: none;
+    }
+  }
+  @media (max-width: 400px) {
+    .brand__tag {
+      display: none;
+    }
+    .brand__name {
+      font-size: 1.15rem;
+    }
+    .site-header__inner {
+      gap: 0.75rem;
+    }
+    /* The fixed bottom bar already offers "Call" on small phones. */
+    .header-phone {
+      display: none;
+    }
+  }
+</style>

@@ -1,28 +1,119 @@
 ---
-import { Container, Row, Col, Button } from "react-bootstrap";
+// Lightweight YouTube embed: shows the thumbnail and loads the player only on click
+// (saves ~1 MB of third-party script on every page view).
+import { FaPlay } from "react-icons/fa";
 import YoutubeLink from "../../../youtube.txt?raw";
 
+const id = (YoutubeLink.trim().match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/) || [])[1];
 ---
 
-<section id="video">
-  <Container style={{ padding: "2rem" }}>
-    <Row
-      className="justify-content-center align-items-center"
-      style={{ marginTop: "2rem" }}
-    >
-      <Col>
-        <iframe
-          class="ifEmbed"
-          height="450px"
-          width="100%"
-          src={YoutubeLink.replace('/watch?v=', '/embed/')}
-          title="YouTube video player"
-          frameborder="0"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allowfullscreen
-          style={{ borderRadius: "10px" }}></iframe>
-      </Col>
-    </Row>
-  </Container>
-</section>
+{
+  id && (
+    <section class="section section--navy" id="video">
+      <div class="container">
+        <div class="split split--wide-right">
+          <div>
+            <h2>Meet Cherokee Auto Sales</h2>
+            <p class="lead">
+              Watch our latest video from Cherokee Auto Sales on North Broadway in Knoxville, then come see the lot
+              in person.
+            </p>
+            <div class="btn-row" style="margin-top:1.75rem">
+              <a class="btn btn--ghost-light" href="https://www.youtube.com/@cherokeeautosales5096" target="_blank" rel="noopener">
+                More on our YouTube channel
+              </a>
+            </div>
+          </div>
+          <div class="yt">
+            <button class="yt__btn" type="button" data-yt={id} aria-label="Play video: Meet Cherokee Auto Sales">
+              <img
+                src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
+                alt=""
+                width="480"
+                height="360"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="yt__play" aria-hidden="true">
+                <FaPlay />
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-yt]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const iframe = document.createElement("iframe");
+      iframe.src = `https://www.youtube-nocookie.com/embed/${btn.dataset.yt}?autoplay=1&rel=0`;
+      iframe.title = "Cherokee Auto Sales video";
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      btn.replaceWith(iframe);
+    })
+  );
+</script>
+
+<style lang="scss">
+  .yt {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+    background: #000;
+    :global(iframe) {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+  }
+  .yt__btn {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    padding: 0;
+    background: #000;
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.85;
+      transition: opacity 0.3s, transform 0.5s var(--ease);
+    }
+    &:hover img {
+      opacity: 1;
+      transform: scale(1.03);
+    }
+    &:hover .yt__play {
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+  }
+  .yt__play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: var(--red-600);
+    color: #fff;
+    box-shadow: 0 0 0 10px rgba(235, 11, 45, 0.25);
+    transition: transform 0.25s var(--ease);
+    svg {
+      width: 24px;
+      height: 24px;
+      margin-left: 4px;
+    }
+  }
+</style>

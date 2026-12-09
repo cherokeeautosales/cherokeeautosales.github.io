@@ -1,24 +1,39 @@
 ---
-import { getCollection } from 'astro:content';
-import Blog from '../../layouts/Blog.astro';
+import { markdown } from "@astropub/md";
+import Blog from "../../layouts/Blog.astro";
+import { getAllPosts, safeMarkdown, type Post } from "../../lib/posts";
 
 export async function getStaticPaths() {
-    const blogEntries = await getCollection('blog');
-    return [
-        ...blogEntries.map(entry => ({
-        params: { slug: entry.slug }, props: { entry },
-        })),
-    ];
+  const posts = await getAllPosts();
+  return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
 }
 
-const { entry } = Astro.props;
-const { Content } = await entry.render();
+const { post } = Astro.props as { post: Post };
+const { cover, coverUrl, coverAlt, metaTitle, pubDate, title, body } = post;
+// File posts render through Astro's content pipeline; dashboard posts are Markdown from Firestore.
+const Content = post.entry ? (await post.entry.render()).Content : undefined;
+const html = post.entry ? undefined : await markdown(safeMarkdown(body));
+// Articles that carry their own photos in the text show them there; others show the cover on top.
+// Inline images may be Markdown (![alt](src)) or HTML (<img src>, used where size is set).
+const hasInlineImages = /!\[[^\]]*\]\(|<img\s/.test(body);
+// Share image: the cover (1200px JPEG when generated), else the first photo in the article.
+const firstImage = body
+  .match(/!\[[^\]]*\]\(((?:\/|https:\/\/)[^)\s]+)\)|<img\s[^>]*src="(\/[^"]+)"/)
+  ?.slice(1)
+  .find(Boolean);
+const shareImage = coverUrl ?? (cover && !hasInlineImages ? `${cover}-1200.jpg` : firstImage);
 ---
 
 <Blog
-    title={entry.data.title}
-    pageTitle={entry.data.title}
-    description={entry.data.description}
+  title={title}
+  description={post.description}
+  slug={post.slug}
+  thumbnail={shareImage}
+  metaTitle={metaTitle}
+  pubDate={pubDate}
+  cover={hasInlineImages ? undefined : cover}
+  coverUrl={coverUrl}
+  coverAlt={coverAlt ?? title}
 >
-    <Content/>
+  {Content ? <Content /> : html}
 </Blog>

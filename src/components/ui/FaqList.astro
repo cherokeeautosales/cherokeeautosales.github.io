@@ -1,0 +1,24 @@
+---
+export interface Faq {
+  question: string;
+  /** Plain text or simple HTML (links, <strong>). Rendered as HTML; author-controlled content only. */
+  answer: string;
+}
+interface Props {
+  faqs: Faq[];
+  /** Open the first item by default. */
+  openFirst?: boolean;
+}
+const { faqs, openFirst = false } = Astro.props;
+---
+
+<div class="faq">
+  {
+    faqs.map((f, i) => (
+      <details open={openFirst && i === 0}>
+        <summary>{f.question}</summary>
+        <div class="faq-answer" set:html={f.answer} />
+      </details>
+    ))
+  }
+</div>

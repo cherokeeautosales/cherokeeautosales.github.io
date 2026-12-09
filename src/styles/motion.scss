@@ -1,0 +1,562 @@
+/* =====================================================================
+   Motion system
+   ---------------------------------------------------------------------
+   One place for every entrance, reveal and micro-interaction on the site.
+
+   How it works
+   - Head.astro adds `html.motion` before first paint, only when the visitor
+     has NOT asked for reduced motion. Without that class (no JS, reduced
+     motion, or the 3s failsafe in Head.astro) every element below is simply
+     visible: nothing here can hide content on its own.
+   - Layout.astro observes the same targets with one IntersectionObserver and
+     adds `.is-in` once, when an element scrolls into view.
+   - Only `transform`, `opacity`, `clip-path` and `filter` animate, so nothing
+     triggers layout and nothing shifts (no CLS). Horizontal entrances only run
+     where the element sits in a two-column layout, and sections clip x-overflow.
+
+   Targets (keep in sync with REVEAL / GROUP in Layout.astro)
+   - single:  [data-reveal], .section-head, .split > *, .cta-band, .reviews__track,
+              .reviews__cta, .nf__inner > *
+   - groups (children stagger): .grid, .check-list, .faq, .steps, [data-stagger]
+
+   Variants:  data-reveal="up" (default) | down | left | right | zoom | fade | blur | clip
+   ===================================================================== */
+
+:root {
+  /* Durations (see the timing guide in the motion brief) */
+  --m-micro: 180ms; /* hovers, focus, small state changes */
+  --m-btn: 240ms; /* buttons */
+  --m-text: 600ms; /* headings and copy */
+  --m-img: 900ms; /* image reveals */
+  --m-section: 700ms; /* blocks and cards */
+  --m-stagger: 80ms;
+  /* Distances */
+  --m-dist: 32px;
+  --m-dist-sm: 16px;
+  /* Curves */
+  --m-out: cubic-bezier(0.22, 1, 0.36, 1); /* soft "expo out" for entrances */
+  --m-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Sections never scroll sideways while something slides in from the edge. */
+main > section,
+.section,
+.page-hero,
+.site-footer {
+  overflow-x: clip;
+}
+
+/* ---------------------------------------------------------------------
+   1. Scroll reveals (hidden state only exists under html.motion)
+   --------------------------------------------------------------------- */
+.motion {
+  :is([data-reveal], .section-head, .split > *, .cta-band, .reviews__track, .reviews__cta, .nf__inner > *) {
+    opacity: 0;
+    transform: translate3d(0, var(--m-dist), 0);
+    transition: opacity var(--m-section) var(--m-out), transform var(--m-section) var(--m-out),
+      clip-path var(--m-img) var(--m-out), filter var(--m-section) var(--m-out);
+    transition-delay: var(--m-delay, 0ms);
+  }
+
+  [data-reveal="down"] {
+    transform: translate3d(0, calc(var(--m-dist) * -1), 0);
+  }
+  [data-reveal="zoom"] {
+    transform: scale(0.94);
+  }
+  [data-reveal="fade"] {
+    transform: none;
+  }
+  [data-reveal="blur"] {
+    transform: translate3d(0, var(--m-dist-sm), 0);
+    filter: blur(8px);
+  }
+  [data-reveal="clip"] {
+    transform: none;
+    opacity: 1;
+    clip-path: inset(0 0 100% 0 round var(--radius-lg));
+  }
+
+  /* Directional entrances: only where the content really sits on that side. */
+  @media (min-width: 900px) {
+    [data-reveal="left"],
+    .split > :first-child,
+    .split--reverse > :last-child {
+      transform: translate3d(calc(var(--m-dist) * -1.5), 0, 0);
+    }
+    [data-reveal="right"],
+    .split > :last-child,
+    .split--reverse > :first-child {
+      transform: translate3d(calc(var(--m-dist) * 1.5), 0, 0);
+    }
+    .split > :last-child {
+      --m-delay: 90ms;
+    }
+  }
+
+  /* Heading accent: a short underline draws in under each section title. */
+  .section-head h2::after {
+    content: "";
+    display: block;
+    width: 3.5rem;
+    height: 4px;
+    margin-top: 0.85rem;
+    border-radius: 4px;
+    background: var(--red-600);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--m-text) var(--m-out) 250ms;
+  }
+  .section-head.center h2::after {
+    margin-inline: auto;
+    transform-origin: center;
+  }
+  .section--navy .section-head h2::after {
+    background: var(--gold);
+  }
+
+  /* Images inside a revealed block settle from a slight zoom. */
+  :is(.split > *, [data-reveal]) .media img {
+    transform: scale(1.08);
+    transition: transform var(--m-img) var(--m-out) 120ms;
+  }
+
+  /* Groups: the container is observed, its children stagger in. */
+  :is(.grid, .check-list, .faq, .steps, [data-stagger]) > * {
+    opacity: 0;
+    transform: translate3d(0, var(--m-dist-sm), 0);
+    transition: opacity var(--m-section) var(--m-out), transform var(--m-section) var(--m-out);
+  }
+  .check-list > * {
+    transform: translate3d(calc(var(--m-dist-sm) * -1), 0, 0);
+  }
+  @for $i from 1 through 12 {
+    :is(.grid, .check-list, .faq, .steps, [data-stagger]) > :nth-child(#{$i}) {
+      transition-delay: calc(var(--m-stagger) * #{$i - 1});
+    }
+  }
+
+  /* ---- Visible state ---- */
+  .is-in,
+  :is(.grid, .check-list, .faq, .steps, [data-stagger]).is-in > * {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  [data-reveal="clip"].is-in {
+    clip-path: inset(0 0 0 0 round var(--radius-lg));
+  }
+  .is-in.section-head h2::after,
+  .is-in .section-head h2::after {
+    transform: scaleX(1);
+  }
+  .is-in .media img {
+    transform: none;
+  }
+}
+
+/* Once a group has finished its entrance (JS adds .is-done), hover is instant again. */
+.motion .is-done.is-in > * {
+  transition: opacity var(--m-section) var(--m-out), transform var(--m-btn) var(--m-out),
+    box-shadow var(--m-btn) var(--m-out), border-color var(--m-micro);
+  transition-delay: 0ms;
+}
+.motion .is-in > .card--hover:hover {
+  transform: translateY(-4px);
+}
+
+/* ---------------------------------------------------------------------
+   2. Above-the-fold entrances (run once on load, no observer)
+      Headlines move but never start transparent, so they still count as
+      the page's largest paint straight away.
+   --------------------------------------------------------------------- */
+@keyframes m-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--m-dist-sm), 0);
+  }
+}
+@keyframes m-lift {
+  from {
+    transform: translate3d(0, 22px, 0);
+  }
+}
+@keyframes m-slide-right {
+  from {
+    transform: translate3d(var(--m-dist), 0, 0);
+  }
+}
+@keyframes m-settle {
+  from {
+    transform: scale(1.06);
+  }
+}
+@keyframes m-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes m-drop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+.motion {
+  .hero__bg {
+    animation: m-settle 1.6s var(--m-out) backwards;
+  }
+  /* Headline and intro paragraph only move: they are often the page's largest paint. */
+  .hero__copy > :is(h1, p),
+  .page-hero__copy > :is(h1, p) {
+    animation: m-lift var(--m-text) var(--m-out) backwards;
+  }
+  .hero__copy > :not(h1, p),
+  .page-hero__copy > :not(h1, p) {
+    animation: m-rise var(--m-text) var(--m-out) backwards;
+  }
+  .hero__copy > :nth-child(2),
+  .page-hero__copy > :nth-child(3) {
+    animation-delay: 100ms;
+  }
+  .hero__copy > :nth-child(3),
+  .page-hero__copy > :nth-child(4) {
+    animation-delay: 190ms;
+  }
+  .hero__copy > :nth-child(n + 4),
+  .page-hero__copy > :nth-child(n + 5) {
+    animation-delay: 270ms;
+  }
+  .hero__trust > li {
+    animation: m-rise var(--m-section) var(--m-out) backwards;
+    @for $i from 1 through 4 {
+      &:nth-child(#{$i}) {
+        animation-delay: #{280 + $i * 80}ms;
+      }
+    }
+  }
+  /* The aside often holds the page's main photo: slide only, never start transparent. */
+  .page-hero__aside {
+    animation: m-slide-right var(--m-section) var(--m-out) 60ms backwards;
+    @media (max-width: 899px) {
+      animation-name: m-lift;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------
+   3. Micro-interactions
+   --------------------------------------------------------------------- */
+
+/* Buttons: lift on hover, a light sheen sweeps across, press feedback. */
+.btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.28) 50%, transparent 65%);
+    transform: translateX(-110%);
+    pointer-events: none;
+  }
+  svg {
+    transition: transform var(--m-btn) var(--m-out);
+  }
+  &:active {
+    transform: translateY(0) scale(0.97);
+    transition-duration: 90ms;
+  }
+}
+@media (hover: hover) {
+  .btn:hover::after {
+    transform: translateX(110%);
+    transition: transform 0.7s var(--m-out);
+  }
+  .btn:hover svg:last-child:not(:first-child),
+  .btn:hover svg:only-child {
+    transform: translateX(2px);
+  }
+  .text-link:hover svg {
+    transform: translateX(4px);
+  }
+}
+
+/* Text links inside copy: underline grows from the left. */
+.prose a:not(.btn),
+.about__text a,
+.faq-answer a {
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  transition: background-size var(--m-btn) var(--m-out), color var(--m-micro);
+  &:hover {
+    background-size: 100% 2px;
+  }
+}
+
+/* Icon badges respond when their card is hovered. */
+.icon-badge {
+  transition: transform var(--m-btn) var(--m-out), background-color var(--m-micro), color var(--m-micro);
+}
+@media (hover: hover) {
+  .card:hover .icon-badge {
+    transform: translateY(-2px) rotate(-6deg) scale(1.06);
+  }
+  .media img {
+    transition: transform var(--m-img) var(--m-out);
+  }
+  .media:hover img,
+  .motion .is-in .media:hover img {
+    transform: scale(1.04);
+  }
+}
+
+/* FAQ: the answer glides open (CSS only; works with or without JS). */
+.faq details {
+  &::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 0.32s var(--m-out), content-visibility 0.32s allow-discrete;
+  }
+  &[open]::details-content {
+    block-size: auto;
+  }
+}
+:root {
+  interpolate-size: allow-keywords;
+}
+@keyframes m-answer {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+}
+.faq details[open] .faq-answer {
+  animation: m-answer 0.32s var(--m-out);
+}
+
+/* Form fields: focus ring eases in; error messages slide in. */
+.input,
+.field input,
+.field select,
+.field textarea {
+  transition: border-color var(--m-micro), box-shadow var(--m-btn) var(--m-out), background-color var(--m-micro);
+}
+.field-error,
+.alert {
+  animation: m-drop var(--m-btn) var(--m-out);
+}
+
+/* Header: dropdown and drawer links cascade in. */
+@media (min-width: 1100px) {
+  .submenu li {
+    transition: opacity var(--m-btn) var(--m-out), transform var(--m-btn) var(--m-out);
+  }
+  .has-menu:not(:hover):not(:focus-within) .menu-toggle[aria-expanded="false"] + .submenu li {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  @for $i from 1 through 6 {
+    .submenu li:nth-child(#{$i}) {
+      transition-delay: #{($i - 1) * 40}ms;
+    }
+  }
+}
+@media (max-width: 1099px) {
+  .primary-nav__list > li,
+  .primary-nav__mobile-cta {
+    transition: opacity 0.35s var(--m-out), transform 0.35s var(--m-out);
+  }
+  .primary-nav:not(.is-open) :is(.primary-nav__list > li, .primary-nav__mobile-cta) {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  @for $i from 1 through 8 {
+    .primary-nav.is-open .primary-nav__list > li:nth-child(#{$i}) {
+      transition-delay: #{80 + $i * 40}ms;
+    }
+  }
+  .primary-nav.is-open .primary-nav__mobile-cta {
+    transition-delay: 420ms;
+  }
+  .submenu {
+    animation: m-drop var(--m-btn) var(--m-out);
+  }
+}
+
+/* Footer: social icons lift, links nudge. */
+.site-footer .social a {
+  transition: transform var(--m-btn) var(--m-out), background-color var(--m-micro), color var(--m-micro);
+}
+@media (hover: hover) {
+  .site-footer .social a:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* Language panel opens with a small drop. */
+.lang__panel:not([hidden]) {
+  animation: m-drop var(--m-micro) var(--m-out);
+}
+
+/* ---------------------------------------------------------------------
+   4. Selective pointer effects (desktop mouse only; JS adds the vars)
+   --------------------------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  [data-tilt] {
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 0.4s var(--m-out);
+    will-change: transform;
+  }
+  [data-tilt].is-tilting {
+    transition-duration: 80ms;
+  }
+  [data-magnetic] {
+    translate: var(--mag-x, 0) var(--mag-y, 0);
+    transition: translate 0.35s var(--m-out), transform var(--m-btn) var(--m-out), box-shadow var(--m-btn),
+      background-color var(--m-micro), color var(--m-micro), border-color var(--m-micro);
+  }
+}
+
+/* ---------------------------------------------------------------------
+   5. Page chrome: transitions, reading progress, back to top
+   --------------------------------------------------------------------- */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root) {
+  animation: 160ms var(--m-in-out) both m-vt-out;
+}
+::view-transition-new(root) {
+  animation: 280ms var(--m-out) both m-vt-in;
+}
+@keyframes m-vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes m-vt-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+}
+
+.read-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 1200;
+  background: var(--red-600);
+  transform-origin: left;
+  transform: scaleX(var(--p, 0));
+  pointer-events: none;
+}
+
+.to-top {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--navy-900);
+  color: #fff;
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 12px, 0) scale(0.9);
+  transition: opacity var(--m-btn) var(--m-out), transform var(--m-btn) var(--m-out), visibility var(--m-btn),
+    background-color var(--m-micro);
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+  &.is-shown {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  &:hover {
+    background: var(--red-600);
+  }
+  &:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+  }
+  /* Sits above the sticky mobile call bar. */
+  @media (max-width: 767px) {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Keep the last footer row clear of the back-to-top button. */
+@media (max-width: 1399px) {
+  .site-footer__bottom {
+    padding-inline-end: 4.25rem;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   6. Reduced motion: no movement at all, content fully visible.
+      (html.motion is never added in this mode; this is a second guard.)
+   --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  .btn::after {
+    display: none;
+  }
+  [data-tilt],
+  [data-magnetic] {
+    transform: none !important;
+    translate: none !important;
+  }
+  .media:hover img,
+  .card:hover .icon-badge,
+  .btn:hover svg {
+    transform: none !important;
+  }
+  .primary-nav:not(.is-open) :is(.primary-nav__list > li, .primary-nav__mobile-cta),
+  .has-menu .submenu li {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   7. Inventory cards (rendered by React after the data loads)
+      Each card rises in as it mounts; filters and sorting replay it.
+   --------------------------------------------------------------------- */
+.motion .inventory__grid > .car-card:not(.car-card--skeleton) {
+  animation: m-rise 0.5s var(--m-out) backwards;
+  @for $i from 1 through 12 {
+    &:nth-child(#{$i}) {
+      animation-delay: #{($i - 1) * 60}ms;
+    }
+  }
+}
+/* Vehicle page: the photo is the main paint, so it is left alone; the details rise in. */
+.motion .vd__panel,
+.motion .vd__price-card {
+  animation: m-rise var(--m-section) var(--m-out) 80ms backwards;
+}
+.motion .vd__thumbs > * {
+  animation: m-fade 0.4s var(--m-out) backwards;
+  @for $i from 1 through 10 {
+    &:nth-child(#{$i}) {
+      animation-delay: #{100 + $i * 40}ms;
+    }
+  }
+}

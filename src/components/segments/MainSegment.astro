@@ -1,49 +1,243 @@
 ---
-import { Button } from "react-bootstrap";
-import FloatingButton from "../react/Floating";
-import BgImage from "../react/BgImage";
+import { FaCar, FaFileSignature, FaShieldAlt, FaOilCan, FaHandshake, FaLanguage, FaArrowRight, FaPhoneAlt } from "react-icons/fa";
+import { site } from "../../data/site";
+import LeadForm from "../ui/LeadForm.astro";
 ---
 
-<style>
-  .main-seg {
+<section class="hero" id="home">
+  <img
+    class="hero__bg"
+    src="/images/opt/hero-happy-driver-1600.webp"
+    srcset="/images/opt/hero-happy-driver-640.webp 640w, /images/opt/hero-happy-driver-1024.webp 1024w, /images/opt/hero-happy-driver-1600.webp 1600w, /images/opt/hero-happy-driver-2000.webp 2000w"
+    sizes="100vw"
+    width="2000"
+    height="1000"
+    alt="Smiling couple holding the keys to the car they just bought"
+    fetchpriority="high"
+    decoding="async"
+  />
+  <div class="hero__shade" aria-hidden="true"></div>
+
+  <div class="container hero__inner">
+    <div class="hero__grid">
+      <div class="hero__copy">
+        <h1>Used cars in Knoxville, TN with <span>in-house financing</span></h1>
+        <p class="hero__lead">
+          No credit, low credit, past bankruptcy or repossession? We finance you directly with 100% approval, so you can
+          pick a dependable car, truck, van or SUV and, in most cases, drive it home today.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--primary btn--lg" href={site.links.apply} target="_blank" rel="noopener" data-magnetic>
+            <FaFileSignature aria-hidden="true" /> Get Financed
+          </a>
+          <a class="btn btn--ghost-light btn--lg" href="/used-cars-knoxville"><FaCar aria-hidden="true" /> Browse Inventory</a>
+        </div>
+        <div class="hero__links">
+          <a class="hero__call" href={site.phone.href}>
+            <FaPhoneAlt aria-hidden="true" /> <span class="notranslate" translate="no">{site.phone.display}</span>
+          </a>
+          <span class="hero__dot" aria-hidden="true"></span>
+          <a class="hero__sell" href="/sell-here">Sell your car <FaArrowRight aria-hidden="true" /></a>
+        </div>
+      </div>
+
+      <div class="hero__form-card" id="get-qualified">
+        <div class="hero__form-head">
+          <h2>Get Pre-Qualified Now</h2>
+          <p>Fill out these 4 quick fields &amp; our finance team will reach out right away.</p>
+        </div>
+        <LeadForm eager height={610} />
+      </div>
+    </div>
+  </div>
+
+  <div class="hero__strip">
+    <ul class="container hero__trust">
+      <li><FaHandshake aria-hidden="true" /><span><strong>Buy Here Pay Here</strong> In-house financing</span></li>
+      <li><FaShieldAlt aria-hidden="true" /><span><strong>12 mo / 12,000 mi</strong> Service contract available</span></li>
+      <li><FaOilCan aria-hidden="true" /><span><strong>2 free oil changes</strong> On every vehicle</span></li>
+      <li><FaLanguage aria-hidden="true" /><span><strong>¡Hablamos Español!</strong> Spanish-speaking staff</span></li>
+    </ul>
+  </div>
+</section>
+
+<style lang="scss">
+  .hero {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    font-family: "Fira Sans Condensed", sans-serif;
-    height: calc(50vh - 90px);
-    min-height: 300px;
-
-    background:
-      linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)),
-      url("/images/happyguy.jpg") no-repeat center center/cover;
-
-    div {
-      color: white;
-      font-weight: bold;
-      font-size: 5rem;
-      text-align: center;
+    isolation: isolate;
+    color: #fff;
+    background: var(--navy-900);
+    overflow: hidden;
+  }
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 70% 30%;
+    z-index: -2;
+    @media (max-width: 999px) {
+      object-position: 62% 25%;
     }
   }
-
-  .financed {
+  .hero__shade {
     position: absolute;
-    bottom: 12px;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, rgba(1, 15, 36, 0.94) 0%, rgba(2, 26, 61, 0.86) 45%, rgba(2, 26, 61, 0.65) 100%),
+      linear-gradient(0deg, rgba(1, 15, 36, 0.85) 0%, transparent 35%);
+    @media (max-width: 999px) {
+      background: linear-gradient(180deg, rgba(1, 15, 36, 0.78) 0%, rgba(1, 15, 36, 0.92) 38%, rgba(1, 15, 36, 0.98) 100%);
+    }
+  }
+  .hero__inner {
+    padding-block: clamp(2rem, 1.5rem + 2.5vw, 3.75rem) clamp(2.25rem, 1.5rem + 2.5vw, 3.75rem);
+  }
+  .hero__grid {
+    display: grid;
+    gap: clamp(1.75rem, 1.25rem + 2vw, 3.5rem);
+    align-items: center;
+    @media (min-width: 1000px) {
+      grid-template-columns: minmax(0, 1.05fr) minmax(380px, 460px);
+    }
+  }
+  .hero__copy {
+    max-width: 620px;
+    h1 {
+      color: #fff;
+      margin-block: 0 1.15rem;
+      font-weight: 800;
+      span {
+        color: #ff4d67;
+      }
+    }
+    .btn-row {
+      margin-top: 1.75rem;
+    }
+  }
+  .hero__form-card {
+    background: #fff;
+    color: var(--ink);
+    border-radius: var(--radius-lg);
+    padding: 1rem 0.75rem 0.5rem;
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.55);
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+    width: 100%;
+    max-width: 500px;
+    margin-inline: auto;
+    @media (min-width: 1000px) {
+      margin-inline: 0 0;
+      justify-self: end;
+    }
+  }
+  .hero__form-head {
+    padding: 0.25rem 0.75rem 0.65rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 0.35rem;
+    h2 {
+      color: var(--navy-900);
+      font-size: 1.35rem;
+      line-height: 1.2;
+      margin: 0 0 0.25rem;
+    }
+    p {
+      color: var(--muted);
+      font-size: var(--fs-sm);
+      margin: 0;
+      line-height: 1.4;
+    }
+  }
+  .hero__lead {
+    font-size: var(--fs-lg);
+    color: #d3ddeb;
+    max-width: 56ch;
+  }
+  .hero__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    margin-top: 1.4rem;
+  }
+  .hero__dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.35);
+  }
+  .hero__call {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.0625rem;
+    text-decoration: none;
+    svg {
+      width: 0.95rem;
+      height: 0.95rem;
+      color: #ff4d67;
+    }
+    &:hover {
+      color: #fff;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+  .hero__sell {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    color: #c9d5e6;
+    font-weight: 600;
+    font-size: var(--fs-sm);
+    text-decoration: none;
+    svg {
+      width: 0.8rem;
+      transition: transform 0.2s var(--ease);
+    }
+    &:hover {
+      color: #fff;
+      svg {
+        transform: translateX(3px);
+      }
+    }
+  }
+  .hero__strip {
+    position: relative;
+    background: rgba(1, 15, 36, 0.72);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .hero__trust {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem 1.5rem;
+    padding-block: 1.4rem;
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      font-size: var(--fs-xs);
+      color: #a9b8cf;
+      line-height: 1.35;
+    }
+    svg {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      color: #ff6b81;
+    }
+    strong {
+      display: block;
+      color: #fff;
+      font-size: 0.95rem;
+    }
   }
 </style>
-
-<section class="main-seg" id="home">
-  <BgImage client:load />
-  <div class="financed">
-    <Button
-      href="https://cherokeeautosalestn.neoverify.com/quick_credit"
-      target="_blank"
-      size="lg"
-    >
-      Get Financed
-    </Button>
-    <Button href="/sell-here" size="lg"> Sell Your Car </Button>
-  </div>
-  <FloatingButton client:load />
-</section>

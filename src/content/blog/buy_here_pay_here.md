@@ -1,7 +1,8 @@
 ---
 title: What does "Buy Here Pay Here" Mean?
-description: Learn what "buy here pay here" means and how it can help you purchase a car.
+description: "What does Buy Here Pay Here mean? Learn how in-house car financing works, who it helps and what to expect at Cherokee Auto Sales in Knoxville, TN."
 icon: FaMoneyBillWave
+cover: /images/opt/blog-buy-here-pay-here
 ---
 
 ## Understanding "Buy Here Pay Here"
@@ -12,7 +13,7 @@ If you're looking to purchase a car but have less-than-perfect credit, a "Buy He
 
 "Buy Here Pay Here" refers to a type of car dealership that offers both the vehicle and the financing in-house. Unlike traditional dealerships, where you secure a loan through a bank or credit union, BHPH dealerships handle the entire financing process on-site.
 
-![BHPH Dealership](/images/blog/bhph/cherokee.jpg)
+<img src="/images/blog/bhph/cherokee.jpg" alt="BHPH Dealership" width="480" height="360" loading="eager" decoding="async" />
 
 ### How Does BHPH Work?
 
@@ -42,7 +43,7 @@ Making timely payments on your BHPH loan can help improve your credit score. Thi
 2. **Read the Contract Carefully**: Understand all terms and conditions before signing.
 3. **Stay Communicative**: Maintain open communication with the dealership, especially if you're facing financial difficulties.
 
-![Happy Car Owner](/images/blog/bhph/happyguy.jpg)
+<img src="/images/blog/bhph/happyguy.jpg" alt="Happy Car Owner" width="2000" height="1000" loading="lazy" decoding="async" />
 
 ### Conclusion
 
@@ -50,4 +51,4 @@ Making timely payments on your BHPH loan can help improve your credit score. Thi
 
 Remember, BHPH provides an opportunity to get behind the wheel and rebuild your credit simultaneously. It's a convenient and accessible way to secure reliable transportation.
 
-![Drive Away](/images/blog/bhph/happy.webp)
+<img src="/images/blog/bhph/happy.webp" alt="Drive Away" width="1024" height="1024" loading="lazy" decoding="async" />

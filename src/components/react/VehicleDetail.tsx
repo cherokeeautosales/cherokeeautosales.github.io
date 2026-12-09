@@ -1,264 +1,205 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { db } from "../../firebase";
-import {
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  limit,
-  query,
-  where,
-} from "firebase/firestore";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import VehicleImg from "./VehicleImg";
+import { fetchVehicleById, formatMiles, formatMoney, titleOf, type Vehicle } from "../../lib/vehicles";
 import QuickLead from "./QuickLead";
-import "./react.scss";
+import "./inventory.scss";
 
-type Vehicle = {
-  year: string;
-  make: string;
-  model: string;
-  mileage: string;
-  color: string;
-  image: string;
-  link: string;
-  vin: string;
-  stockNumber?: string;
-  cost: string;
-  date: string;
-  filePath?: string;
-  images?: string[];
-  filePaths?: string[];
-  primaryImageIndex?: number;
-  slug?: string;
-  order?: number;
-};
+const PHONE_HREF = "tel:+18656877100";
+const PHONE = "(865) 687-7100";
+const APPLY = "https://cherokeeautosalestn.neoverify.com/quick_credit";
 
-function formatMiles(m: string) {
-  const n = parseInt((m || "").toString().replace(/[^\d]/g, ""), 10);
-  if (isNaN(n)) return m;
-  return `${n.toLocaleString()} miles`;
-}
-
-function formatMoney(val: string): string | undefined {
-  const digits = (val || "").toString().replace(/[^\d]/g, "");
-  const n = parseInt(digits, 10);
-  if (isNaN(n)) return undefined;
-  if (n > 50000) return undefined;
-  if (!n || n === 0) return undefined;
-  return n.toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  });
-}
-
-function computeHash(s: string) {
-  let h = 5381;
-  for (let i = 0; i < s.length; i++) {
-    h = ((h << 5) + h) ^ s.charCodeAt(i);
-  }
-  return (h >>> 0).toString(36);
-}
-
-async function fetchVehicleById(id: string): Promise<Vehicle | null> {
-  // 1) Try by stockNumber
-  const byStockQ = query(
-    collection(db, "vehicles"),
-    where("stockNumber", "==", id),
-    limit(1)
-  );
-  const byStock = await getDocs(byStockQ);
-  if (!byStock.empty) return byStock.docs[0].data() as Vehicle;
-
-  // 2) Try by slug
-  const bySlugQ = query(
-    collection(db, "vehicles"),
-    where("slug", "==", id),
-    limit(1)
-  );
-  const bySlug = await getDocs(bySlugQ);
-  if (!bySlug.empty) return bySlug.docs[0].data() as Vehicle;
-
-  // 3) Try by VIN (doc id)
-  const byVin = await getDoc(doc(db, "vehicles", id));
-  if (byVin.exists()) return byVin.data() as Vehicle;
-
-  // 4) Fallback: compute hash against all docs
-  const all = await getDocs(collection(db, "vehicles"));
-  for (const d of all.docs) {
-    const v = d.data() as Vehicle;
-    const hash = computeHash(
-      [v.year, v.make, v.model, v.vin, v.mileage, v.color, v.cost, v.date].join("|")
-    );
-    if (hash === id) return v;
-  }
-
-  return null;
-}
-
-function LoadingPage() {
-  return (
-    <div className="loading-page">
-      <div className="loading-spinner" />
-      <p>Loading vehicle details...</p>
-    </div>
-  );
-}
-
-type Props = { id?: string };
-
-export default function VehicleDetail({ id }: Props) {
-  const [routeId, setRouteId] = useState<string>("");
+/** Vehicle detail. Static-site friendly: the vehicle is read from the URL hash (/vehicle#<stock-or-slug>). */
+export default function VehicleDetail() {
+  const [routeId, setRouteId] = useState<string | null>(null);
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [status, setStatus] = useState<"loading" | "ready" | "missing" | "error" | "none">("loading");
+  const [active, setActive] = useState(0);
 
-  // Resolve id either from prop or from location.hash; subscribe to hash changes
   useEffect(() => {
-    if (id && id.length > 0) {
-      setRouteId(id);
-      return;
-    }
-    const read = () => {
-      const raw = typeof window !== "undefined" ? window.location.hash : "";
-      const hash = raw ? raw.replace(/^#/, "") : "";
-      setRouteId(decodeURIComponent(hash));
-    };
+    const read = () => setRouteId(decodeURIComponent(window.location.hash.replace(/^#/, "")));
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
-  }, [id]);
+  }, []);
 
-  // Fetch vehicle whenever routeId changes
   useEffect(() => {
+    if (routeId === null) return;
+    if (!routeId) {
+      setStatus("none");
+      return;
+    }
     let alive = true;
-    (async () => {
-      if (!routeId) {
-        setVehicle(null);
-        setLoading(false);
-        return;
-      }
-      setLoading(true);
-      const v = await fetchVehicleById(routeId);
-      if (!alive) return;
-      setVehicle(v);
-      if (v?.primaryImageIndex != null) setActiveIndex(v.primaryImageIndex);
-      setLoading(false);
-    })();
+    setStatus("loading");
+    fetchVehicleById(routeId)
+      .then((v) => {
+        if (!alive) return;
+        setVehicle(v);
+        setActive(v?.primaryImageIndex ?? 0);
+        setStatus(v ? "ready" : "missing");
+      })
+      .catch((err) => {
+        console.error("Vehicle failed to load", err);
+        if (alive) setStatus("error");
+      });
     return () => {
       alive = false;
     };
   }, [routeId]);
 
-  const images: string[] = useMemo(() => {
-    if (!vehicle) return [];
-    if (vehicle.images && vehicle.images.length > 0) return vehicle.images;
-    if (vehicle.image) return [vehicle.image];
-    return [];
-  }, [vehicle]);
+  const images = useMemo(() => (vehicle ? (vehicle.images.length ? vehicle.images : vehicle.image ? [vehicle.image] : []) : []), [vehicle]);
+  const title = vehicle ? titleOf(vehicle) : "";
+  const price = vehicle ? formatMoney(vehicle.cost) : undefined;
 
-  const title = vehicle
-    ? `${vehicle.year} ${vehicle.make} ${vehicle.model}`.toUpperCase()
-    : "";
+  // Reflect the vehicle in the tab title and description for sharing and history.
+  useEffect(() => {
+    if (!vehicle) return;
+    document.title = `${title} for Sale in Knoxville, TN | Cherokee Auto Sales`;
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute("content", `${title}${price ? ` for ${price}` : ""} at Cherokee Auto Sales, 3423 North Broadway, Knoxville, TN. Buy Here Pay Here in-house financing available.`);
+  }, [vehicle, title, price]);
 
-  const goPrev = () =>
-    setActiveIndex((i) => (images.length ? (i - 1 + images.length) % images.length : 0));
-  const goNext = () =>
-    setActiveIndex((i) => (images.length ? (i + 1) % images.length : 0));
+  const go = useCallback(
+    (d: number) => setActive((i) => (images.length ? (i + d + images.length) % images.length : 0)),
+    [images.length]
+  );
 
-  if (!routeId) {
-    return <div style={{ textAlign: "center" }}>Select a vehicle...</div>;
+  if (status === "loading") {
+    return (
+      <div className="vd-state" role="status">
+        <div className="vd-spinner" />
+        <p>Loading vehicle details…</p>
+      </div>
+    );
   }
 
-  if (loading) {
-    return <div style={{ textAlign: "center" }}>Loading vehicle...</div>;
+  if (status !== "ready" || !vehicle) {
+    const copy = {
+      none: ["Choose a vehicle", "Browse our current inventory to see vehicle details."],
+      missing: ["This vehicle is no longer listed", "It may have just sold. Take a look at what's on the lot now or give us a call."],
+      error: ["We couldn't load this vehicle", "Please check your connection and try again, or call us for details."],
+    }[status as "none" | "missing" | "error"];
+    return (
+      <div className="vd-state">
+        <h1>{copy[0]}</h1>
+        <p>{copy[1]}</p>
+        <div className="btn-row">
+          <a className="btn btn--primary" href="/used-cars-knoxville">
+            View Inventory
+          </a>
+          <a className="btn btn--outline" href={PHONE_HREF}>
+            Call {PHONE}
+          </a>
+        </div>
+      </div>
+    );
   }
 
-  if (!vehicle) {
-    return <div style={{ textAlign: "center" }}>Vehicle not found.</div>;
-  }
+  const specs: [string, string | undefined][] = [
+    ["Year", vehicle.year],
+    ["Make", vehicle.make && String(vehicle.make).toLowerCase()],
+    ["Model", vehicle.model && String(vehicle.model).toLowerCase()],
+    ["Mileage", vehicle.mileage ? formatMiles(vehicle.mileage) : undefined],
+    ["Color", vehicle.color && String(vehicle.color).toLowerCase()],
+    ["Stock #", vehicle.stockNumber],
+    ["VIN", vehicle.vin],
+  ];
 
   return (
-    <div className="vehicle-detail">
-      <div className="vehicle-detail__container">
-        <div className="vehicle-detail__main">
-          <h1 className="vehicle-detail__title">{title}</h1>
+    <div className="vd">
+      <div>
+        <a className="vd__back" href="/used-cars-knoxville">
+          ← Back to inventory
+        </a>
+        <h1 className="vd__title">{title}</h1>
 
-          <div className="vehicle-detail__gallery">
-            <div className="vehicle-detail__image">
-              {images[activeIndex] ? (
-                <div
-                  className="vehicle-detail__image-bg"
-                  style={{ backgroundImage: `url(${images[activeIndex]})` }}
-                />
-              ) : (
-                <div className="vehicle-detail__image-placeholder">No Image</div>
-              )}
-              {images.length > 1 && (
-                <>
-                  <button className="vehicle-detail__nav vehicle-detail__nav--left" onClick={goPrev} aria-label="Previous image">
-                    &#10094;
-                  </button>
-                  <button className="vehicle-detail__nav vehicle-detail__nav--right" onClick={goNext} aria-label="Next image">
-                    &#10095;
-                  </button>
-                </>
-              )}
-            </div>
-
-            {images.length > 1 && (
-              <div className="vehicle-detail__thumbs">
-                {images.map((src, idx) => (
-                  <button
-                    key={idx}
-                    className={`vehicle-detail__thumb ${idx === activeIndex ? "is-active" : ""}`}
-                    style={{ backgroundImage: `url(${src})` }}
-                    onClick={() => setActiveIndex(idx)}
-                    aria-label={`Thumbnail ${idx + 1}`}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="vehicle-detail__specs">
-            <div>
-                {
-                    [["Make", vehicle.make],
-                    ["Model", vehicle.model],
-                    ["Year", vehicle.year],
-                    ["Mileage", formatMiles(vehicle.mileage)],
-                    ["Color", vehicle.color],
-                    ["Stock#", vehicle.stockNumber],
-                    ["VIN", vehicle.vin]].map(([label, value]) => value ? (
-                        <div className="spec" key={label}>
-                            <span>{label}:</span> {value}
-                        </div>
-                    ) : null)
-                }
-            </div>
-            <div className="vehicle-detail__price">
-              {formatMoney(vehicle.cost) ? (
-                <div className="price">{formatMoney(vehicle.cost)}</div>
-              ) : (
-                <div className="price price--call">Call for Price</div>
-              )}
-              <button
-                className="vehicle-detail__cta"
-                onClick={(() => {
-                    window.location.href = "tel:8656877100";
-                })}
-            >Schedule a Test Drive</button>
-            </div>
-          </div>
+        <div
+          className="vd__stage"
+          tabIndex={images.length > 1 ? 0 : -1}
+          aria-roledescription="carousel"
+          aria-label={`${title} photos`}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowLeft") go(-1);
+            if (e.key === "ArrowRight") go(1);
+          }}
+        >
+          {images[active] ? (
+            <VehicleImg
+              key={images[active]}
+              src={images[active]}
+              width={1200}
+              widths={[640, 960, 1200, 1600]}
+              sizes="(min-width: 1024px) 760px, 100vw"
+              alt={`${title}, photo ${active + 1} of ${images.length}`}
+              fetchPriority="high"
+              decoding="async"
+            />
+          ) : (
+            <div className="vd__noimg">Photos coming soon</div>
+          )}
+          {images.length > 1 && (
+            <>
+              <button className="vd__nav vd__nav--prev" type="button" onClick={() => go(-1)} aria-label="Previous photo">
+                ‹
+              </button>
+              <button className="vd__nav vd__nav--next" type="button" onClick={() => go(1)} aria-label="Next photo">
+                ›
+              </button>
+              <span className="vd__counter" aria-live="polite">
+                {active + 1} / {images.length}
+              </span>
+            </>
+          )}
         </div>
 
-        <aside className="vehicle-detail__sidebar">
-          <div className="vehicle-detail__lead">
-            <p className="vehicle-detail__lead-title">Get Pre-Approved Now!</p>
-            <QuickLead />
+        {images.length > 1 && (
+          <div className="vd__thumbs">
+            {images.map((src, i) => (
+              <button
+                key={src + i}
+                type="button"
+                className={i === active ? "is-active" : ""}
+                onClick={() => setActive(i)}
+                aria-label={`Show photo ${i + 1}`}
+                aria-current={i === active}
+              >
+                <VehicleImg src={src} width={160} widths={[160, 320]} sizes="96px" alt="" loading="lazy" decoding="async" />
+              </button>
+            ))}
           </div>
-        </aside>
+        )}
+
+        <dl className="vd__specs">
+          {specs.map(([label, value]) =>
+            value ? (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd style={label === "VIN" || label === "Stock #" ? { textTransform: "uppercase" } : undefined}>{value}</dd>
+              </div>
+            ) : null
+          )}
+        </dl>
       </div>
+
+      <aside className="vd__panel">
+        <div className="vd__price-card">
+          <small>{price ? "Price" : "Pricing"}</small>
+          <div className="vd__price">{price || "Call for price"}</div>
+          <p>Buy Here Pay Here in-house financing. 12-month / 12,000-mile vehicle service contract available for an additional fee, plus 2 free oil changes.</p>
+          <div className="btn-row">
+            <a className="btn btn--primary btn--lg" href={PHONE_HREF}>
+              Schedule a Test Drive
+            </a>
+            <a className="btn btn--ghost-light" href={APPLY} target="_blank" rel="noopener">
+              Apply for Financing
+            </a>
+          </div>
+        </div>
+        <div className="vd__lead">
+          <h2>Get pre-approved now</h2>
+          <QuickLead />
+        </div>
+      </aside>
     </div>
   );
 }

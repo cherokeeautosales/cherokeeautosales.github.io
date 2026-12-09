@@ -1,8 +1,79 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Finance from '../components/segments/Finance.astro';
+import Layout from "../layouts/Layout.astro";
+import PageHero from "../components/ui/PageHero.astro";
+import LocationBlock from "../components/ui/LocationBlock.astro";
+import CtaBand from "../components/ui/CtaBand.astro";
+import { InventoryCards } from "../components/react/InventoryCards";
+import { fetchVehiclesSafe } from "../lib/vehicles";
+import { site } from "../data/site";
+import { FaFileSignature, FaPhoneAlt, FaShieldAlt, FaOilCan, FaHandshake } from "react-icons/fa";
+
+const crumbs = [{ name: "Used Cars Knoxville", href: "/used-cars-knoxville" }];
+const initialVehicles = await fetchVehiclesSafe();
 ---
 
-<Layout title="Cherokee Auto Sales">
-    <Finance />
+<Layout
+  title="Used Cars for Sale in Knoxville, TN | Cherokee Auto Sales"
+  description="Browse used cars, trucks, vans & SUVs for sale at Cherokee Auto Sales in Knoxville, TN. Buy Here Pay Here financing on every vehicle we sell."
+  breadcrumbs={crumbs}
+  schema={[
+    {
+      "@type": "CollectionPage",
+      "@id": `${site.url}/used-cars-knoxville#page`,
+      name: "Used cars for sale in Knoxville, TN",
+      url: `${site.url}/used-cars-knoxville`,
+      about: { "@id": `${site.url}/#dealership` },
+    },
+  ]}
+>
+  <PageHero
+    breadcrumbs={crumbs}
+    title="Used cars for sale in"
+    highlight="Knoxville, TN"
+    lead="Hand-picked pre-owned cars, pickups, vans and SUVs, all available with Buy Here Pay Here in-house financing. Inventory changes often; call us if you don't see what you're looking for."
+  >
+    <div class="btn-row">
+      <a class="btn btn--primary btn--lg" href="/#get-qualified"><FaFileSignature aria-hidden="true" /> Get Pre-Qualified</a>
+      <a class="btn btn--ghost-light btn--lg" href={site.phone.href}><FaPhoneAlt aria-hidden="true" /> {site.phone.display}</a>
+    </div>
+    <ul class="inv-perks">
+      <li><FaHandshake aria-hidden="true" /> In-house financing</li>
+      <li><FaShieldAlt aria-hidden="true" /> 12 mo / 12,000 mi service contract available</li>
+      <li><FaOilCan aria-hidden="true" /> 2 free oil changes</li>
+    </ul>
+  </PageHero>
+
+  <section class="section section--alt" id="inventory">
+    <div class="container">
+      <h2 class="sr-only">Available vehicles</h2>
+      <InventoryCards client:load controls initialVehicles={initialVehicles} />
+    </div>
+  </section>
+
+  <CtaBand
+    title="Found one you like?"
+    text="Start your purchase online or call us to schedule a test drive. In most cases you can drive home the same day."
+  />
+  <LocationBlock alt />
 </Layout>
+
+<style lang="scss">
+  .inv-perks {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.5rem;
+    margin-top: 1.75rem;
+    font-size: var(--fs-sm);
+    color: #d6e0ef;
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    svg {
+      color: #ff6b81;
+    }
+  }
+</style>

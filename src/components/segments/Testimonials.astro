@@ -1,90 +1,212 @@
 ---
-import Review, { type ReviewProps } from "../pieces/Review.astro";
-
+import { FaStar, FaGoogle, FaFacebookF, FaChevronLeft, FaChevronRight, FaQuoteLeft } from "react-icons/fa";
 import allReviews from "../../data/reviews.csv?raw";
-import { parse } from 'csv-parse/sync';
-const reviews = parse(allReviews, {
-	columns: true,
-	skip_empty_lines: true
-}) as ReviewProps[];
+import { parse } from "csv-parse/sync";
+import { site } from "../../data/site";
 
-import "swiper/css";
-import { Button } from "react-bootstrap";
+interface ReviewRow {
+  name: string;
+  source: "facebook" | "google";
+  href: string;
+  stars: string;
+  content: string;
+}
+const reviews = parse(allReviews, { columns: true, skip_empty_lines: true }) as ReviewRow[];
 ---
 
-<style lang="scss">
-    .reviews {
-        font-family: "Fira Sans Condensed", sans-serif;
-        width: 100%;
-        padding: 2rem;
-    }
-</style>
-
-<section
-    id="testimonials"
-    class="reviews"
-    style={{
-        maxWidth: "100%",
-        minWidth: "100%",
-        overflowX: "hidden",
-        display: "flex",
-        flexDirection: "column",
-    }}
->
-    <swiper-container
-        slides-per-view={5}
-        space-between={30}
-        loop
-        id="reviewSwiper"
-        init="false"
-        speed={1000}
-        style={{
-            minWidth: "2000px",
-            marginLeft: "50%",
-            transform: "translateX(-50%)",
-        }}
-    >
-        {
-            reviews.map((review, index) => (
-                <swiper-slide>
-                    <Review {...review} />
-                </swiper-slide>
-            ))
-        }
-    </swiper-container>
-
-    <script>
-        import { register as registerSwiper } from "swiper/element/bundle";
-        import { Autoplay } from "swiper/modules";
-
-        registerSwiper();
-
-        const swiperEl = document.getElementById("reviewSwiper");
-
-        const params = {
-            modules: [Autoplay],
-            autoplay: {
-                delay: 2500,
-            },
-        };
-
-        // @ts-ignore
-        Object.assign(swiperEl, params); swiperEl.initialize();
-    </script>
-
-    <div
-        style={{
-            display: "flex",
-            justifyContent: "center",
-            marginTop: "1rem",
-        }}
-    >
-        <Button
-            href="https://g.page/r/CSvr_BPpNqMEEBM/review"
-            target="_blank"
-            size="lg"
-        >
-            Leave your review!
-        </Button>
+<section class="section" id="testimonials">
+  <div class="container">
+    <div class="reviews__head">
+      <div class="section-head" style="margin-bottom:0">
+        <h2>What our customers say</h2>
+        <p class="lead">Real reviews from Cherokee Auto Sales customers on Google and Facebook.</p>
+      </div>
+      <div class="reviews__controls">
+        <button class="reviews__btn" type="button" data-dir="-1" aria-label="Previous reviews"><FaChevronLeft aria-hidden="true" /></button>
+        <button class="reviews__btn" type="button" data-dir="1" aria-label="Next reviews"><FaChevronRight aria-hidden="true" /></button>
+      </div>
     </div>
+
+    <ul class="reviews__track" id="reviews-track" tabindex="0" aria-label="Customer reviews, scrollable">
+      {
+        reviews.map((r) => {
+          const stars = Math.round(Number(r.stars) || 5);
+          return (
+            <li class="review">
+              <FaQuoteLeft className="review__quote" aria-hidden="true" />
+              <div class="review__stars" role="img" aria-label={`${stars} out of 5 stars`}>
+                {Array.from({ length: stars }).map(() => <FaStar aria-hidden="true" />)}
+              </div>
+              <blockquote>
+                <p>{r.content}</p>
+              </blockquote>
+              <div class="review__footer">
+                <span class="review__avatar" aria-hidden="true">{r.name.charAt(0)}</span>
+                <span class="review__name">{r.name}</span>
+                <a class="review__source" href={r.href} target="_blank" rel="noopener" aria-label={`Read ${r.name}'s review on ${r.source === "google" ? "Google" : "Facebook"}`}>
+                  {r.source === "google" ? <FaGoogle aria-hidden="true" /> : <FaFacebookF aria-hidden="true" />}
+                  {r.source === "google" ? "Google" : "Facebook"}
+                </a>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <div class="reviews__cta">
+      <a class="btn btn--outline" href={site.links.review} target="_blank" rel="noopener"><FaGoogle aria-hidden="true" /> Leave us a review</a>
+    </div>
+  </div>
 </section>
+
+<script>
+  const track = document.getElementById("reviews-track");
+  document.querySelectorAll<HTMLButtonElement>(".reviews__btn").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      if (!track) return;
+      const card = track.querySelector<HTMLElement>(".review");
+      const step = card ? card.offsetWidth + 20 : track.clientWidth * 0.8;
+      track.scrollBy({ left: step * Number(btn.dataset.dir), behavior: "smooth" });
+    })
+  );
+</script>
+
+<style lang="scss">
+  .reviews__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 2.25rem;
+  }
+  .reviews__controls {
+    display: flex;
+    gap: 0.6rem;
+  }
+  .reviews__btn {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1.5px solid #cdd6e3;
+    background: #fff;
+    color: var(--navy-900);
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+    &:hover {
+      background: var(--navy-900);
+      border-color: var(--navy-900);
+      color: #fff;
+    }
+  }
+  .reviews__track {
+    list-style: none;
+    padding: 0.25rem 0.25rem 1.25rem;
+    margin: 0 -0.25rem;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(86%, 380px);
+    gap: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0.25rem;
+    scrollbar-width: thin;
+    scrollbar-color: #c3cddb transparent;
+    &:focus-visible {
+      outline-offset: 4px;
+    }
+  }
+  .review {
+    position: relative;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.6rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    blockquote {
+      flex: 1;
+      p {
+        color: var(--ink-2);
+        font-size: var(--fs-sm);
+        line-height: 1.7;
+        display: -webkit-box;
+        -webkit-line-clamp: 8;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+    }
+  }
+  .review__quote {
+    position: absolute;
+    top: 1.4rem;
+    right: 1.4rem;
+    width: 28px;
+    height: 28px;
+    color: var(--surface-3);
+  }
+  .review__stars {
+    display: flex;
+    gap: 2px;
+    color: var(--gold);
+    svg {
+      width: 17px;
+      height: 17px;
+    }
+  }
+  .review__footer {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .review__avatar {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--navy-800);
+    color: #fff;
+    font-weight: 700;
+  }
+  .review__name {
+    font-weight: 650;
+    color: var(--navy-900);
+  }
+  .review__source {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 32px;
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    svg {
+      width: 12px;
+      height: 12px;
+    }
+    &:hover {
+      color: var(--red-text);
+    }
+  }
+  .reviews__cta {
+    margin-top: 1rem;
+    display: flex;
+    justify-content: center;
+  }
+</style>
