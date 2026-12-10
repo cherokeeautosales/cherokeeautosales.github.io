@@ -1,14 +1,16 @@
 ---
-title: "Can I Get a Car Loan After Repossession or Bankruptcy in Knoxville?"
+title: Can I Get a Car Loan After Repossession or Bankruptcy in Knoxville?
+metaTitle: Can I Get a Car Loan After Repossession in Knoxville?
 description: "Can I get a car loan after repossession or bankruptcy? Explore second chance auto loans, financing options, and affordable used cars in Knoxville, TN."
-icon: FaCar
+icon: FaRedoAlt
+cover: ../../assets/blog/car-loan-after-repossession-bankruptcy-knoxville.png
+coverAlt: "Cherokee Auto Sales: Can I get a car loan after repossession or bankruptcy in Knoxville? A red sedan in front of a row of used cars."
+pubDate: 2026-12-06
 ---
 
 If you've had a vehicle repossessed or gone through bankruptcy, you may be wondering, **can I get a car loan after repossession**? Fortunately, even if you find yourself in a situation where you are repossessed or even bankrupt you don't need to give up the ability to finance a new car. However, approval and interest rates and down payments will be based on your current financial status and lender's.
 
-As the city of Knoxville continues to grow, having reliable transportation to get to and from work, school and all of life’s other appointments is a must. If you're a Knoxville driver and someone who is seeking an auto loan, you should know the following.
-
-![Can I get a car loan after repossession or bankruptcy in Knoxville TN](/images/blog/bhph/happy.webp)
+As the city of Knoxville continues to grow, having reliable transportation to get to and from work, school and all of life's other appointments is a must. If you're a Knoxville driver and someone who is seeking an auto loan, you should know the following.
 
 ## Can You Get a Car Loan After Repossession?
 
@@ -34,7 +36,7 @@ There is no single, mandatory waiting period for **how long after repo I can fin
 Before you start shopping, take a few practical steps:
 
 - Gather recent pay stubs or other documents that show steady income.
-- Work out a down payment that won’t leave you short on rent, bills, or emergency expenses.
+- Work out a down payment that won't leave you short on rent, bills, or emergency expenses.
 - Review your credit reports and check that the repossession details and any remaining balance are accurate.
 
 A little preparation can make it easier to explain your situation and decide whether a loan offer is manageable.
@@ -51,7 +53,7 @@ You may want to gather discharge paperwork and prove stability in order to compl
 
 ## What Documents Do You Need to Apply?
 
-Preparing your documents before starting the loan application process can save you some time, whether you are applying for a traditional loan or a [second chance loan](https://cherokeeautosalestn.com/bad-credit-car-loans-knoxville/).
+Preparing your documents before starting the loan application process can save you some time, whether you are applying for a traditional loan or a [second chance loan](/bad-credit-car-loans-knoxville).
 
 Typically, a dealership and lender will ask for:
 
@@ -67,14 +69,14 @@ Different lenders have different requirements, so check ahead of time what is re
 
 ## Second Chance Auto Loans in Tennessee: Look at the Total Cost
 
-If you are unable to secure financing through a traditional bank or financial institution, it is worth exploring options such as [Buy Here Pay Here (BHPH) financing](https://cherokeeautosalestn.com/buy-here-pay-here-knoxville-tn/) or in-house financing. Dealerships that offer in-house financing can approve and secure financing for you through the dealership rather than having to apply to a bank.
+If you are unable to secure financing through a traditional bank or financial institution, it is worth exploring options such as [Buy Here Pay Here (BHPH) financing](/buy-here-pay-here-knoxville-tn) or in-house financing. Dealerships that offer in-house financing can approve and secure financing for you through the dealership rather than having to apply to a bank.
 
 Be sure to look at the total cost of ownership for any financing you consider. While a lower weekly or monthly payment may look better on the surface, these offers can end up costing more in the long run. Check the full price of the vehicle, APR, loan term, and total amount to be repaid. Also, be sure to ask about all fees and any optional products included in the agreement.
 
-Here’s a simple example of what the numbers might look like: These numbers are for illustration purposes only and not a quote or an offer:
+Here's a simple example of what the numbers might look like. These numbers are for illustration purposes only and not a quote or an offer:
 
 | Purchase Detail | Example Breakdown | What to Check Before Signing |
-| :--- | :--- | :--- |
+| --- | --- | --- |
 | **Vehicle Price** | $8,000 | Confirm the sticker price and vehicle history report |
 | **Down Payment** | $1,000 | Putting more down lowers your principal and payment |
 | **Amount Financed** | $7,000 | Ask if any doc fees or add-ons are rolled into this total |
@@ -94,7 +96,7 @@ Before signing your contract, ask the finance manager these six questions:
 
 For those building up their credit, it's important to choose within a realistic budget, so that monthly payments can be easily managed, in addition to fuel costs, maintenance, and full coverage insurance.
 
-Cherokee Auto Sales of 3423 North Broadway, Knoxville, offers a selection of [used vehicles](https://cherokeeautosalestn.com/used-cars-knoxville/) including cars, trucks, vans and SUVs with flexible 'Buy Here Pay Here' financing. Aside from the low down payment, the dealership provides two free oil changes on all purchases, an on-site service center, a customer referral program, and an optional 12-month / 12,000-mile service contract available for an additional fee. Always have the team review the specific terms and exclusions of the service contract to understand exactly what is covered.
+Cherokee Auto Sales of 3423 North Broadway, Knoxville, offers a selection of [used vehicles](/used-cars-knoxville) including cars, trucks, vans and SUVs with flexible "Buy Here Pay Here" financing. Aside from the low down payment, the dealership provides two free oil changes on all purchases, an on-site service center, a customer referral program, and an optional 12-month / 12,000-mile service contract available for an additional fee. Always have the team review the specific terms and exclusions of the service contract to understand exactly what is covered.
 
 ## A Quick Checklist Before Your Next Car Loan
 
@@ -131,5 +133,6 @@ Potentially. Some lenders and Buy Here Pay Here dealerships consider applicants 
 
 It may help if the lender reports your payment history to the credit bureaus. Confirm its reporting practices before signing and make payments on time.
 
-**Talk With Cherokee Auto Sales**  
-If you’re ready to explore your options, contact [Cherokee Auto Sales in Knoxville](https://cherokeeautosalestn.com/) at (865) 687-7100 or visit 3423 North Broadway. The team can discuss available vehicles and explain the dealership’s financing options. Take time to review the terms, ask questions, and choose a vehicle that makes sense for your budget.
+## Talk With Cherokee Auto Sales
+
+If you're ready to explore your options, contact [Cherokee Auto Sales in Knoxville](/) at (865) 687-7100 or visit 3423 North Broadway. The team can discuss available vehicles and explain the dealership's financing options. Take time to review the terms, ask questions, and choose a vehicle that makes sense for your budget.
