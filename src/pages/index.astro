@@ -1,62 +1,88 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import MainSegment from "../components/segments/MainSegment.astro";
-import Inventory from "../components/segments/Inventory.astro";
-import WhyCherokee from "../components/segments/WhyCherokee.astro";
+import GetQualified from "../components/segments/GetQualified.astro";
 import Testimonials from "../components/segments/Testimonials.astro";
-import About from "../components/segments/About.astro";
+import ExpectMore from "../components/segments/ExpectMore.astro";
+import Service from "../components/segments/Service.astro";
+import Inventory from "../components/segments/Inventory.astro";
+import Location from "../components/segments/Location.astro";
 import Video from "../components/segments/Video.astro";
 import BlogMenu from "../components/pieces/BlogMenu.astro";
-import LocationBlock from "../components/ui/LocationBlock.astro";
-import FaqList from "../components/ui/FaqList.astro";
-import { homeFaqs, faqSchema } from "../data/faqs";
-import { site } from "../data/site";
-import { FaPhoneAlt } from "react-icons/fa";
+import MetaPixel from "../components/react/Meta";
+
+const homeAeoSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://cherokeeautosalestn.com/#website",
+      "url": "https://cherokeeautosalestn.com/",
+      "name": "Cherokee Auto Sales TN",
+      "publisher": { "@id": "https://cherokeeautosalestn.com/#dealership" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is BHPH or Buy Here Pay Here financing?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Buy Here Pay Here (BHPH) means Cherokee Auto Sales provides direct in-house financing without third-party lenders, offering flexible weekly or bi-weekly payment plans tailored to your current income."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I get a car today at Cherokee Auto Sales?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You need a verifiable job and must not be currently involved in an active bankruptcy. Bring a valid state ID or Driver's License, a recent paystub, proof of residence, and your down payment to drive away in about an hour."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can you finance people even if they have bad credit?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Cherokee Auto Sales evaluates your complete application, current income, and ability to make payments rather than relying solely on past credit mistakes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will buying from Cherokee Auto help re-establish my credit?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Buy Here Pay Here financing does not automatically raise your credit score unless payments are reported to credit bureaus, but making consistent, on-time payments demonstrates financial stability and helps you stay on track with your transportation goals."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a vehicle service contract available with my vehicle purchase?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Cherokee Auto Sales offers an optional 12-month / 12,000-mile Vehicle Service Contract at an additional fee on qualifying vehicles, along with two complimentary oil changes on every vehicle purchase."
+          }
+        }
+      ]
+    }
+  ]
+};
 ---
 
-<Layout
-  title="Used Cars Knoxville TN | In-House Financing | Cherokee Auto"
-  description="Knoxville's premier used car dealer. Cherokee Auto Sales offers dependable pre-owned vehicles, easy in-house financing & low down payments."
-  schema={[faqSchema(homeFaqs, `${site.url}/#faq`)]}
+<Layout 
+	title="Used Cars Knoxville TN | In-House Financing | Cherokee Auto"
+	description="Knoxville's premier used car dealer. Cherokee Auto Sales offers dependable pre-owned vehicles, easy in-house financing & low down payments."
 >
-  <MainSegment />
-  <Inventory />
-  <WhyCherokee />
-  <Testimonials />
-  <Video />
-  <About />
-
-  <section class="section section--alt" id="faq">
-    <div class="container">
-      <div class="faq-layout">
-        <div class="section-head" style="margin-bottom:0">
-          <h2>Buy Here Pay Here questions, answered</h2>
-          <p class="lead">Straight answers about financing, down payments and what to bring. Still have a question? Just ask.</p>
-          <div class="btn-row" style="margin-top:1.75rem">
-            <a class="btn btn--navy" href={site.phone.href}><FaPhoneAlt aria-hidden="true" /> {site.phone.display}</a>
-          </div>
-        </div>
-        <FaqList faqs={homeFaqs} openFirst />
-      </div>
-    </div>
-  </section>
-
-  <LocationBlock />
-  <BlogMenu limit={3} />
+	<script type="application/ld+json" set:html={JSON.stringify(homeAeoSchema)} />
+	<MetaPixel />
+	<MainSegment />
+	<GetQualified />
+	<Testimonials />
+	<Video />
+	<ExpectMore />
+	<Service />
+	<Inventory />
+	<Location />
+	<BlogMenu />
 </Layout>
-
-<style lang="scss">
-  .faq-layout {
-    display: grid;
-    gap: 2.5rem;
-    @media (min-width: 1000px) {
-      grid-template-columns: 0.8fr 1.2fr;
-      align-items: start;
-      gap: 4rem;
-      .section-head {
-        position: sticky;
-        top: calc(var(--header-h) + 2rem);
-      }
-    }
-  }
-</style>

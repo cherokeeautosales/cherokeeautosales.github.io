@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getAllPosts } from '../lib/posts';
+import { getCollection } from 'astro:content';
 
 export const prerender = true;
 
@@ -14,13 +14,13 @@ export const GET: APIRoute = async ({ site }) => {
   const link = (title: string, path: string, description: string) =>
     `- [${text(title)}](${url(path)}): ${text(description)}`;
 
-  // Same posts and slugs as pages/blog/[...slug].astro (files plus dashboard posts).
+  // Use the same collection and slugs as pages/blog/[...slug].astro.
   // New, renamed, and removed articles are reflected on the next build.
-  const posts = (await getAllPosts()).sort((a, b) => a.slug.localeCompare(b.slug));
+  const posts = (await getCollection('blog')).sort((a, b) => a.slug.localeCompare(b.slug));
   const articles = posts.map((post) => link(
-    post.title,
+    post.data.title,
     `blog/${post.slug.split('/').map(encodeURIComponent).join('/')}.md`,
-    post.description,
+    post.data.description,
   ));
 
   const body = [
@@ -32,23 +32,25 @@ export const GET: APIRoute = async ({ site }) => {
     'Address: 3423 North Broadway St, Knoxville, TN 37917, United States.',
     'Phone: (865) 687-7100.',
     'Hours (Eastern Time): Monday-Friday, 9:00 a.m.-6:00 p.m.; Saturday, 9:00 a.m.-3:00 p.m.; Sunday, closed.',
-    'Spanish-speaking assistance is available.',
+    'Service Areas: Knoxville, Alcoa, Maryville, Oak Ridge, Powell, Farragut, Sevierville, Lenoir City, Clinton, and Knox County, TN.',
+    'Spanish-speaking assistance is available (Se Habla Español).',
     '',
     'Inventory and vehicle details load through JavaScript and may be absent from a plain HTML fetch. Follow vehicle links from the current inventory rather than assuming a vehicle is available. Confirm current availability, pricing, financing eligibility and terms, and service-contract coverage with the dealership. Educational blog posts explain general topics and do not establish an individual financing offer.',
     '',
     '## Dealership and inventory',
     '',
     link('Home', 'home.md', 'Readable dealership overview, customer testimonials, financing, and purchase benefits. Live inventory requires JavaScript on the website.'),
-    link('Used cars for sale in Knoxville', 'used-cars-knoxville.md', 'Inventory page overview. The live, searchable vehicle list requires JavaScript on the website.'),
-    link('Location and directions', '#location', 'Dealership information, map, directions, and appointment scheduling.'),
+    link('Used cars in Knoxville, TN', 'used-cars-knoxville.md', 'Overview of pre-owned sedans, pickup trucks, SUVs, and in-house financing options in Knoxville, TN.'),
+    link('Current inventory', '#inventory', 'Browse vehicles currently listed for sale; requires JavaScript.'),
+    link('Location and directions', '#location', 'Dealership information, map, and appointment scheduling.'),
     link('Contact and hours', '#contact', 'Phone number, directions, and business hours in the page footer.'),
-    link('Service contract and purchase benefits', '#why-cherokee', 'Information about the 12-month / 12,000-mile vehicle service contract (available for an additional fee), two free oil changes, and referral program.'),
+    link('Service contract and purchase benefits', '#service', 'Information about the optional 12-month / 12,000-mile vehicle service contract (available at an additional fee), two free oil changes, and referral program.'),
     '',
     '## Financing and selling a vehicle',
     '',
-    link('Buy here pay here Knoxville TN', 'buy-here-pay-here-knoxville-tn.md', 'Local guide to in-house Buy Here Pay Here auto loans in Knoxville, documents to bring, and FAQs.'),
-    link('Bad credit car loans Knoxville', 'bad-credit-car-loans-knoxville.md', 'Second-chance auto financing for bad credit, no credit, bankruptcy, and prior repossessions.'),
-    link('Buy here pay here financing', 'buy-here-pay-here.md', 'Financing information for customers with varied credit histories, including no credit, low credit, past bankruptcies, or previous repossessions.'),
+    link('Buy here pay here financing (Knoxville guide)', 'buy-here-pay-here-knoxville-tn.md', 'Comprehensive Knoxville Buy Here Pay Here financing guide, requirements, and FAQs.'),
+    link('Bad credit car loans in Knoxville', 'bad-credit-car-loans-knoxville.md', 'Second-chance auto financing options for buyers with bad credit, no credit, or past bankruptcy.'),
+    link('Buy here pay here financing overview', 'buy-here-pay-here.md', 'Financing information for customers with varied credit histories, including no credit, low credit, past bankruptcies, or previous repossessions.'),
     link('Get pre-qualified', '#get-qualified', 'Pre-qualification inquiry form.'),
     link('Sell your car', 'sell-here.md', 'Instructions for contacting the dealership about selling a vehicle; the inquiry form is on the website.'),
     '',
@@ -60,7 +62,7 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     '## Optional',
     '',
-    link('Blog', 'blog.md', 'Educational articles about car buying and vehicle maintenance.'),
+    link('Blog', '#blog', 'Educational articles about car buying and vehicle maintenance.'),
     ...articles,
     '',
   ].join('\n');
