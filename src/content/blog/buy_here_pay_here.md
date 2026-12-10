@@ -2,7 +2,7 @@
 title: What does "Buy Here Pay Here" Mean?
 description: "What does Buy Here Pay Here mean? Learn how in-house car financing works, who it helps and what to expect at Cherokee Auto Sales in Knoxville, TN."
 icon: FaMoneyBillWave
-cover: /images/opt/blog-buy-here-pay-here
+cover: ../../assets/blog/buy-here-pay-here.jpg
 ---
 
 ## Understanding "Buy Here Pay Here"

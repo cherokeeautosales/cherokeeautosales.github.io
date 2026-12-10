@@ -3,7 +3,7 @@ title: How Much Down Payment Do You Need for a Buy Here Pay Here Car in Knoxvill
 metaTitle: Down Payment for a Buy Here Pay Here Car in Knoxville
 description: "Learn how much down payment for a buy here pay here car you may need in Knoxville, plus budgeting tips to find affordable weekly payments."
 icon: FaDollarSign
-cover: /images/opt/blog-down-payment-buy-here-pay-here-car-knoxville
+cover: ../../assets/blog/down-payment-buy-here-pay-here-car-knoxville.jpg
 coverAlt: "Cherokee Auto Sales: How much down payment do you need for a Buy Here Pay Here car in Knoxville? A silver sedan on a used car lot."
 pubDate: 2026-12-06
 ---

@@ -3,7 +3,7 @@ title: What Documents Do You Actually Need for Buy Here Pay Here in Tennessee?
 metaTitle: Documents You Need for Buy Here Pay Here | Cherokee Auto
 description: "Wondering what documents you need for buy here pay here in Knoxville? Bring these 5 items to Cherokee Auto Sales and drive home with in-house financing today."
 icon: FaFileAlt
-cover: /images/opt/blog-what-documents-do-i-need-for-buy-here-pay-here
+cover: ../../assets/blog/what-documents-do-i-need-for-buy-here-pay-here.png
 coverAlt: "Cherokee Auto Sales: What documents do you need? Buy Here Pay Here in Tennessee. A driver's license, pay stub, utility bill, pen and car keys on a dealership desk."
 pubDate: 2026-12-06
 ---

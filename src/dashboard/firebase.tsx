@@ -1,18 +1,8 @@
 import React, { createContext, useContext, useMemo, type FC, type ReactNode } from "react";
-import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
+import { initializeApp, getApps, getApp, type FirebaseApp, type FirebaseOptions } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
-
-interface FirebaseConfig {
-  apiKey: string;
-  authDomain: string;
-  projectId: string;
-  storageBucket: string;
-  messagingSenderId: string;
-  appId: string;
-  measurementId?: string;
-}
 
 interface FirebaseContextProps {
   app: FirebaseApp;
@@ -22,7 +12,7 @@ interface FirebaseContextProps {
 }
 
 interface FirebaseProviderProps {
-  config: FirebaseConfig;
+  config: FirebaseOptions;
   children: ReactNode;
 }
 

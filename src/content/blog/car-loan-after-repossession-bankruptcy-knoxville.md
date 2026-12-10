@@ -3,7 +3,7 @@ title: Can I Get a Car Loan After Repossession or Bankruptcy in Knoxville?
 metaTitle: Can I Get a Car Loan After Repossession in Knoxville?
 description: "Can I get a car loan after repossession or bankruptcy? Explore second chance auto loans, financing options, and affordable used cars in Knoxville, TN."
 icon: FaRedoAlt
-cover: /images/opt/blog-car-loan-after-repossession-bankruptcy-knoxville
+cover: ../../assets/blog/car-loan-after-repossession-bankruptcy-knoxville.png
 coverAlt: "Cherokee Auto Sales: Can I get a car loan after repossession or bankruptcy in Knoxville? A red sedan in front of a row of used cars."
 pubDate: 2026-12-06
 ---

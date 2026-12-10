@@ -1,19 +1,20 @@
 // Sample vehicles for the dashboard preview. Not real inventory.
-const img = (name: string) => `/images/opt/${name}`;
+const sedan = "/images/4.jpg";
+const hatchback = "/images/2.jpg";
 
 export const sampleVehicles: Record<string, any> = {
   PREVIEW0000000001: {
     stockNumber: "P101", year: "2016", make: "Toyota", model: "Camry LE",
     vin: "PREVIEW0000000001", mileage: "118,400", color: "Silver", cost: "8990",
     date: "2026-12-03", link: "",
-    images: [img("family-sedan-1024.webp"), "/images/2.jpg"],
+    images: [sedan, hatchback],
     filePaths: ["preview/a.webp", "preview/b.jpg"], primaryImageIndex: 0, order: 0,
   },
   PREVIEW0000000002: {
     stockNumber: "P102", year: "2014", make: "Honda", model: "Fit EX",
     vin: "PREVIEW0000000002", mileage: "131,050", color: "Blue", cost: "6990",
     date: "2026-11-28", link: "",
-    images: [img("family-hatchback-1024.webp")],
+    images: [hatchback],
     filePaths: ["preview/c.webp"], primaryImageIndex: 0, order: 1,
   },
   PREVIEW0000000003: {
@@ -33,7 +34,7 @@ export const sampleVehicles: Record<string, any> = {
     stockNumber: "P105", year: "2015", make: "Toyota", model: "Corolla S",
     vin: "PREVIEW0000000005", mileage: "124,200", color: "Gray", cost: "7990",
     date: "2026-10-14", link: "",
-    images: [img("family-sedan-1024.webp")],
+    images: [sedan],
     filePaths: ["preview/g.webp"], primaryImageIndex: 0, order: 4,
   },
   PREVIEW0000000006: {
@@ -54,7 +55,7 @@ export const sampleVehicles: Record<string, any> = {
     stockNumber: "P108", year: "2012", make: "Ford", model: "Focus SE",
     vin: "PREVIEW0000000008", mileage: "149,500", color: "Silver", cost: "4990",
     date: "2026-09-19", link: "",
-    images: [img("family-hatchback-1024.webp")],
+    images: [hatchback],
     filePaths: ["preview/k.webp"], primaryImageIndex: 0, order: 7,
   },
 };
@@ -67,7 +68,7 @@ export const samplePosts: Record<string, any> = {
     metaTitle: "",
     description: "A draft written in the dashboard preview. It is not on the website.",
     body: "## A heading\n\nSome **bold** text, a [link](/used-cars-knoxville) and a list:\n\n- First point\n- Second point\n",
-    cover: "/images/opt/family-sedan-1024.webp",
+    cover: sedan,
     coverPath: "",
     coverAlt: "A family in a silver sedan",
     pubDate: "2026-12-06",

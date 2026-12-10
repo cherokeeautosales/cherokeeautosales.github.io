@@ -1,5 +1,7 @@
 ---
-import { markdown } from "@astropub/md";
+import { createMarkdownProcessor } from "@astrojs/markdown-remark";
+import { getImage } from "astro:assets";
+import { render } from "astro:content";
 import Blog from "../../layouts/Blog.astro";
 import { getAllPosts, safeMarkdown, type Post } from "../../lib/posts";
 
@@ -11,8 +13,8 @@ export async function getStaticPaths() {
 const { post } = Astro.props as { post: Post };
 const { cover, coverUrl, coverAlt, metaTitle, pubDate, title, body } = post;
 // File posts render through Astro's content pipeline; dashboard posts are Markdown from Firestore.
-const Content = post.entry ? (await post.entry.render()).Content : undefined;
-const html = post.entry ? undefined : await markdown(safeMarkdown(body));
+const Content = post.entry ? (await render(post.entry)).Content : undefined;
+const html = Content ? undefined : (await (await createMarkdownProcessor()).render(safeMarkdown(body))).code;
 // Articles that carry their own photos in the text show them there; others show the cover on top.
 // Inline images may be Markdown (![alt](src)) or HTML (<img src>, used where size is set).
 const hasInlineImages = /!\[[^\]]*\]\(|<img\s/.test(body);
@@ -21,7 +23,9 @@ const firstImage = body
   .match(/!\[[^\]]*\]\(((?:\/|https:\/\/)[^)\s]+)\)|<img\s[^>]*src="(\/[^"]+)"/)
   ?.slice(1)
   .find(Boolean);
-const shareImage = coverUrl ?? (cover && !hasInlineImages ? `${cover}-1200.jpg` : firstImage);
+const shareImage = coverUrl ?? (cover && !hasInlineImages
+  ? (await getImage({ src: cover, width: 1200, height: 675, fit: "cover", format: "jpg" })).src
+  : firstImage);
 ---
 
 <Blog
@@ -35,5 +39,5 @@ const shareImage = coverUrl ?? (cover && !hasInlineImages ? `${cover}-1200.jpg` 
   coverUrl={coverUrl}
   coverAlt={coverAlt ?? title}
 >
-  {Content ? <Content /> : html}
+  {Content ? <Content /> : <Fragment set:html={html} />}
 </Blog>

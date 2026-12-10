@@ -3,7 +3,7 @@ title: "Does Buy Here Pay Here Build Credit? What Knoxville Drivers Need to Know
 metaTitle: Does Buy Here Pay Here Build Credit? | Cherokee Auto TN
 description: "Find out how buy here pay here financing affects your credit score, what Tennessee dealers report to credit bureaus, and how to rebuild credit with a car loan."
 icon: FaChartLine
-cover: /images/opt/blog-does-buy-here-pay-here-build-credit
+cover: ../../assets/blog/does-buy-here-pay-here-build-credit.png
 coverAlt: "Cherokee Auto Sales: Does Buy Here Pay Here build credit? What Knoxville drivers need to know. A thoughtful man beside a rising credit score gauge and a checklist."
 pubDate: 2026-12-06
 ---

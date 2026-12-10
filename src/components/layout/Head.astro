@@ -1,4 +1,6 @@
 ---
+import { getImage } from "astro:assets";
+import heroPhoto from "../../assets/happyguy.jpg";
 import { markdownPath } from "../../data/llms";
 import { site, dealerSchema } from "../../data/site";
 
@@ -15,7 +17,9 @@ interface Props {
 
 const { title, description, canonicalUrl, noindex = false, ogType = "website", schema = [] } = Astro.props;
 
-const image = new URL(Astro.props.image || "/images/opt/og-cherokee-auto-sales.jpg", site.url).href;
+const defaultShareImage = await getImage({ src: heroPhoto, width: 1200, height: 630, fit: "cover", format: "jpg" });
+const dealerImage = new URL(defaultShareImage.src, site.url).href;
+const image = Astro.props.image ? new URL(Astro.props.image, site.url).href : dealerImage;
 const markdown = markdownPath(Astro.url.pathname, import.meta.env.BASE_URL);
 
 // Canonical URLs never carry a trailing slash (matches the URLs already indexed).
@@ -25,7 +29,7 @@ const canonicalURL = canonicalUrl || `${site.url}${cleanPath || "/"}`;
 const graph = {
   "@context": "https://schema.org",
   "@graph": [
-    dealerSchema(),
+    dealerSchema(dealerImage),
     {
       "@type": "WebSite",
       "@id": `${site.url}/#website`,

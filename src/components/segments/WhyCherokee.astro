@@ -3,6 +3,9 @@ import { FaCheckCircle, FaCar, FaThumbsUp, FaCalendarAlt, FaPiggyBank, FaSmileBe
 import { HiMiniWrenchScrewdriver } from "react-icons/hi2";
 import { IoRibbon } from "react-icons/io5";
 import { site } from "../../data/site";
+import { Image } from "astro:assets";
+import serviceContract from "../../assets/warranty.jpg";
+import referralProgram from "../../assets/referral.jpg";
 
 // Benefit list from the dealership's existing "Expect More" section.
 const benefits = [
@@ -44,12 +47,12 @@ const benefits = [
   <div class="container">
     <div class="split">
       <div class="media media--square">
-        <img
-          src="/images/opt/service-contract-900.webp"
-          srcset="/images/opt/service-contract-480.webp 480w, /images/opt/service-contract-900.webp 900w"
+        <Image
+          src={serviceContract}
+          widths={[480, 900]}
           sizes="(min-width: 900px) 560px, 92vw"
-          width="900"
-          height="900"
+          width={900}
+          format="webp"
           loading="lazy"
           decoding="async"
           alt="Cherokee Auto: 12 month / 12,000 mile vehicle service contract and 2 free oil changes"
@@ -75,12 +78,12 @@ const benefits = [
 
     <div class="split split--reverse" style="margin-top:clamp(3rem,2rem + 4vw,5.5rem)">
       <div class="media media--square">
-        <img
-          src="/images/opt/referral-program-900.webp"
-          srcset="/images/opt/referral-program-480.webp 480w, /images/opt/referral-program-900.webp 900w"
+        <Image
+          src={referralProgram}
+          widths={[480, 900]}
           sizes="(min-width: 900px) 560px, 92vw"
-          width="900"
-          height="900"
+          width={900}
+          format="webp"
           loading="lazy"
           decoding="async"
           alt="Cherokee Auto referral program: earn more"

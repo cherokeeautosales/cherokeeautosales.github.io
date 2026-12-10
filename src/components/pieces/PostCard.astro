@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import type { Post } from "../../lib/posts";
 import * as Icons from "react-icons/fa";
 import { FaArrowRight } from "react-icons/fa";
@@ -10,8 +11,6 @@ interface Props {
 const { post, titleTag = "h3" } = Astro.props;
 const Title = titleTag;
 
-// Cover photo from front matter (optimized WebP sizes made by scripts/optimize-images.mjs).
-// Articles without one get a branded tile with their icon instead.
 const cover = post.cover;
 // @ts-ignore icon name comes from front-matter
 const Icon = Icons[post.icon] ?? Icons.FaCar;
@@ -21,12 +20,14 @@ const Icon = Icons[post.icon] ?? Icons.FaCar;
   <div class="post-card__media" aria-hidden="true">
     {
       cover ? (
-        <img
-          src={`${cover}-640.webp`}
-          srcset={`${cover}-640.webp 640w, ${cover}-960.webp 960w`}
+        <Image
+          src={cover}
+          widths={[640, 960]}
           sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
-          width="640"
-          height="360"
+          width={640}
+          height={360}
+          fit="cover"
+          format="webp"
           alt=""
           loading="lazy"
           decoding="async"

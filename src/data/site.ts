@@ -72,7 +72,7 @@ export const nav = [
 ] as const;
 
 /** AutoDealer entity used by every page (referenced by @id from page-level schema). */
-export function dealerSchema() {
+export function dealerSchema(image: string) {
   return {
     "@type": "AutoDealer",
     "@id": `${site.url}/#dealership`,
@@ -80,7 +80,7 @@ export function dealerSchema() {
     alternateName: site.legalName,
     url: `${site.url}/`,
     logo: `${site.url}/images/logo.png`,
-    image: [`${site.url}/images/opt/og-cherokee-auto-sales.jpg`, `${site.url}/images/warranty.jpg`],
+    image,
     telephone: site.phone.e164,
     foundingDate: site.foundingYear,
     knowsLanguage: ["en", "es"],

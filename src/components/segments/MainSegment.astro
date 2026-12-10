@@ -2,18 +2,21 @@
 import { FaCar, FaFileSignature, FaShieldAlt, FaOilCan, FaHandshake, FaLanguage, FaArrowRight, FaPhoneAlt } from "react-icons/fa";
 import { site } from "../../data/site";
 import LeadForm from "../ui/LeadForm.astro";
+import { Image } from "astro:assets";
+import heroPhoto from "../../assets/happyguy.jpg";
 ---
 
 <section class="hero" id="home">
-  <img
+  <Image
     class="hero__bg"
-    src="/images/opt/hero-happy-driver-1600.webp"
-    srcset="/images/opt/hero-happy-driver-640.webp 640w, /images/opt/hero-happy-driver-1024.webp 1024w, /images/opt/hero-happy-driver-1600.webp 1600w, /images/opt/hero-happy-driver-2000.webp 2000w"
+    src={heroPhoto}
+    widths={[640, 1024, 1600, 2000]}
     sizes="100vw"
-    width="2000"
-    height="1000"
+    width={1600}
+    format="webp"
     alt="Smiling couple holding the keys to the car they just bought"
     fetchpriority="high"
+    loading="eager"
     decoding="async"
   />
   <div class="hero__shade" aria-hidden="true"></div>

@@ -2,7 +2,7 @@
 title: When Should I Get My Oil Changed?
 description: "How often should you change your oil? Learn the factors that affect oil change intervals and how regular oil changes protect your engine."
 icon: FaOilCan
-cover: /images/opt/blog-oil-change
+cover: ../../assets/blog/oil-change.jpg
 ---
 
 ## Understanding Oil Changes

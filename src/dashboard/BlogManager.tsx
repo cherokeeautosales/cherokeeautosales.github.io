@@ -21,6 +21,7 @@ import {
   FaTable,
   FaTrashAlt,
 } from "react-icons/fa";
+import { usesSourceCover } from "../lib/blogCover";
 import { shrinkImage } from "./images";
 import { miniMarkdown } from "./miniMarkdown";
 import { analyzeSeo, seoTitleOf, type SeoStatus } from "./seoCheck";
@@ -47,7 +48,8 @@ export interface PostDoc {
   publishedAt?: string; // first time it was published; the URL is locked after that
   /** Edited copy of an article that lives in src/content/blog (same slug). */
   overridesFile?: boolean;
-  /** That article's optimized cover (/images/opt/<base>-960.webp), kept until a new cover is chosen. */
+  coverFromSource?: boolean;
+  /** Legacy cover selection; never used as a URL. */
   coverBase?: string;
   icon?: string;
   /** Dashboard-only: the phrase the SEO checklist checks against. Not shown on the website. */
@@ -63,7 +65,7 @@ export interface SourcePost {
   description: string;
   metaTitle: string;
   icon: string;
-  coverBase: string;
+  coverPreview: string;
   coverAlt: string;
   pubDate: string;
   body: string;
@@ -78,7 +80,7 @@ export const fromSource = (p: SourcePost): Row => ({
   body: p.body,
   cover: "",
   coverPath: "",
-  coverBase: p.coverBase,
+  coverFromSource: !!p.coverPreview,
   coverAlt: p.coverAlt,
   icon: p.icon,
   pubDate: p.pubDate,
@@ -88,8 +90,6 @@ export const fromSource = (p: SourcePost): Row => ({
   overridesFile: true,
   original: true,
 });
-
-const coverSrc = (p: PostDoc) => p.cover || (p.coverBase ? `${p.coverBase}-960.webp` : "");
 
 interface Props {
   db: any;
@@ -133,7 +133,7 @@ export const emptyPost = (): Row => ({
   updatedAt: "",
 });
 
-const fields: (keyof PostDoc)[] = ["slug", "title", "metaTitle", "description", "body", "cover", "coverBase", "coverAlt", "pubDate", "focusKeyword"];
+const fields: (keyof PostDoc)[] = ["slug", "title", "metaTitle", "description", "body", "cover", "coverFromSource", "coverAlt", "pubDate", "focusKeyword"];
 
 export type Status = "draft" | "scheduled" | "published" | "original" | "edited" | "editing";
 export const statusOf = (p: Row): Status => {
@@ -198,6 +198,10 @@ export default function BlogManager({ db, storage, uploadFile, notify, onDirtyCh
       .then((list: SourcePost[]) => setSources(Array.isArray(list) ? list : []))
       .catch(() => setSources([]));
   }, []);
+
+  const coverSrc = (post: PostDoc) => post.cover || (usesSourceCover(post)
+    ? sources?.find((source) => source.slug === post.slug)?.coverPreview ?? ""
+    : "");
 
   // Dashboard posts plus original articles that have no dashboard edit yet.
   const rows: Row[] | null =
@@ -306,9 +310,10 @@ export default function BlogManager({ db, storage, uploadFile, notify, onDirtyCh
     setBusy("save");
     try {
       const now = new Date().toISOString();
-      const { id, original: _original, ...rest } = draft;
+      const { id, original: _original, coverBase: _legacyCoverBase, ...rest } = draft;
       const data: PostDoc = {
         ...rest,
+        coverFromSource: usesSourceCover(draft),
         title: rest.title.trim(),
         metaTitle: rest.metaTitle.trim(),
         description: rest.description.trim(),
@@ -381,7 +386,7 @@ export default function BlogManager({ db, storage, uploadFile, notify, onDirtyCh
     setBusy("cover");
     try {
       const { url, path } = await upload(file);
-      setDraft((d) => (d ? { ...d, cover: url, coverPath: path, coverBase: "" } : d));
+      setDraft((d) => (d ? { ...d, cover: url, coverPath: path, coverFromSource: false } : d));
     } catch (error) {
       console.error(error);
       notify("Could not upload the photo. Please try again.", "error");
@@ -634,7 +639,7 @@ export default function BlogManager({ db, storage, uploadFile, notify, onDirtyCh
                     <label className={`btn btn--outline btn--sm${busy === "cover" ? " is-busy" : ""}`}>
                       <input type="file" accept="image/*" hidden onChange={onCover} /> Replace
                     </label>
-                    <button type="button" className="btn btn--light btn--sm" onClick={() => setDraft((d) => (d ? { ...d, cover: "", coverPath: "", coverBase: "" } : d))}>
+                    <button type="button" className="btn btn--light btn--sm" onClick={() => setDraft((d) => (d ? { ...d, cover: "", coverPath: "", coverFromSource: false } : d))}>
                       Remove
                     </button>
                   </div>

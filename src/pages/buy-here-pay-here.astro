@@ -1,4 +1,6 @@
 ---
+import { Image } from "astro:assets";
+import financingPhoto from "../assets/financingreq.jpg";
 import Layout from "../layouts/Layout.astro";
 import PageHero from "../components/ui/PageHero.astro";
 import GetQualified from "../components/segments/GetQualified.astro";
@@ -55,12 +57,13 @@ const faqs = [
       <a class="btn btn--ghost-light btn--lg" href="/used-cars-knoxville"><FaCar aria-hidden="true" /> Our Inventory</a>
     </div>
     <div class="media hero-img" slot="aside">
-      <img
-        src="/images/opt/financing-requirements-900.webp"
-        srcset="/images/opt/financing-requirements-480.webp 480w, /images/opt/financing-requirements-900.webp 900w"
+      <Image
+        src={financingPhoto}
+        widths={[480, 900]}
         sizes="(min-width: 1000px) 460px, 92vw"
-        width="900"
-        height="900"
+        width={900}
+        format="webp"
+        loading="eager"
         fetchpriority="high"
         alt="Cherokee Auto Sales financing requirements: Tennessee ID, proof of income and proof of residency"
       />

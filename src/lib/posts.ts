@@ -3,6 +3,8 @@
 // Dashboard posts are fetched once per build and become normal static pages, so search
 // engines see them exactly like the file-based articles.
 import { getCollection, type CollectionEntry } from "astro:content";
+import type { ImageMetadata } from "astro";
+import { usesSourceCover } from "./blogCover";
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getFirestore, collection, getDocs, query, where } from "firebase/firestore/lite";
 import { firebaseConfig } from "../../key.js";
@@ -24,7 +26,8 @@ export interface DashboardPost {
   updatedAt?: string;
   /** Edited copy of a file article (same slug): when published it replaces the file version. */
   overridesFile?: boolean;
-  /** Optimized local cover base kept from the file article (used when no new cover was uploaded). */
+  coverFromSource?: boolean;
+  /** Legacy cover selection; never used as a URL. */
   coverBase?: string;
   icon?: string;
 }
@@ -35,8 +38,7 @@ export interface Post {
   description: string;
   metaTitle?: string;
   icon: string;
-  /** Local optimized-image base path (file posts): <base>-640.webp etc. */
-  cover?: string;
+  cover?: ImageMetadata;
   /** Single full image URL (dashboard posts). */
   coverUrl?: string;
   coverAlt?: string;
@@ -69,7 +71,7 @@ export function fetchDashboardPosts(): Promise<DashboardPost[]> {
 }
 
 const fromEntry = (e: CollectionEntry<"blog">): Post => ({
-  slug: e.slug,
+  slug: e.id,
   title: e.data.title,
   description: e.data.description,
   metaTitle: e.data.metaTitle,
@@ -79,16 +81,16 @@ const fromEntry = (e: CollectionEntry<"blog">): Post => ({
   pubDate: e.data.pubDate,
   source: "file",
   entry: e,
-  body: e.body,
+  body: e.body ?? "",
 });
 
-const fromDashboard = (p: DashboardPost): Post => ({
+const fromDashboard = (p: DashboardPost, original?: Post): Post => ({
   slug: p.slug,
   title: p.title,
   description: p.description,
   metaTitle: p.metaTitle || undefined,
   icon: p.icon || "FaCar",
-  cover: !p.cover && p.coverBase ? p.coverBase : undefined,
+  cover: usesSourceCover(p) ? original?.cover : undefined,
   coverUrl: p.cover || undefined,
   coverAlt: p.coverAlt || undefined,
   pubDate: p.pubDate ? new Date(`${p.pubDate}T00:00:00Z`) : undefined,
@@ -97,14 +99,16 @@ const fromDashboard = (p: DashboardPost): Post => ({
   updatedAt: p.updatedAt,
 });
 
-/** Every post, newest first. A dashboard post can never replace a file post with the same slug. */
 export async function getAllPosts(): Promise<Post[]> {
   const files = (await getCollection("blog")).map(fromEntry);
   const taken = new Set(files.map((p) => p.slug));
   const remote = await fetchDashboardPosts();
   // Published dashboard edits of file articles take the file version's place.
   const overrides = new Map(remote.filter((p) => p.overridesFile && taken.has(p.slug)).map((p) => [p.slug, p]));
-  const kept = files.map((f) => (overrides.has(f.slug) ? fromDashboard(overrides.get(f.slug)!) : f));
+  const kept = files.map((file) => {
+    const override = overrides.get(file.slug);
+    return override ? fromDashboard(override, file) : file;
+  });
   const dashboard = remote
     .filter((p) => !overrides.has(p.slug))
     .filter((p) => {
@@ -115,7 +119,7 @@ export async function getAllPosts(): Promise<Post[]> {
       taken.add(p.slug);
       return true;
     })
-    .map(fromDashboard);
+    .map((post) => fromDashboard(post));
   return [...kept, ...dashboard].sort(
     (a, b) => (b.pubDate?.getTime() ?? 0) - (a.pubDate?.getTime() ?? 0) || a.title.localeCompare(b.title)
   );

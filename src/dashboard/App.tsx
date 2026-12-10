@@ -1,6 +1,7 @@
 import React, { Component, useEffect, useState, type FC, type ReactNode } from "react";
 import { HashRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
+import type { FirebaseOptions } from "firebase/app";
 import LoginPage from "./loginPage";
 import Dashboard from "./dashboard";
 import FirebaseProvider, { useFirebase } from "./firebase";
@@ -9,15 +10,7 @@ const BASE_URL = import.meta.env.BASE_URL + "dashboard/";
 export const genUrl = (path: string) => `${BASE_URL}${path}`;
 
 interface AppProps {
-  firebaseConfig: {
-    apiKey: string;
-    authDomain: string;
-    projectId: string;
-    storageBucket: string;
-    messagingSenderId: string;
-    appId: string;
-    measurementId?: string;
-  };
+  firebaseConfig: FirebaseOptions;
 }
 
 function hasSessionCookie(): boolean {

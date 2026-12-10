@@ -1,6 +1,8 @@
 ---
 import { FaCalendarAlt, FaPhoneAlt } from "react-icons/fa";
 import { site } from "../../data/site";
+import { Image } from "astro:assets";
+import financingPhoto from "../../assets/financingreq.jpg";
 ---
 
 <section class="section" id="about">
@@ -8,12 +10,12 @@ import { site } from "../../data/site";
     <div class="split split--wide-right">
       <div class="about__media">
         <div class="media about__photo" data-tilt="4">
-          <img
-            src="/images/opt/financing-requirements-900.webp"
-            srcset="/images/opt/financing-requirements-480.webp 480w, /images/opt/financing-requirements-900.webp 900w"
+          <Image
+            src={financingPhoto}
+            widths={[480, 900]}
             sizes="(min-width: 900px) 480px, 92vw"
-            width="900"
-            height="900"
+            width={900}
+            format="webp"
             loading="lazy"
             decoding="async"
             alt="Happy customers with their vehicle on the Cherokee Auto Sales lot. Financing requirements: Tennessee ID, proof of income, proof of residency"
