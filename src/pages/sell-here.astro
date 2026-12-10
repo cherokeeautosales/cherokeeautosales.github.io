@@ -1,126 +1,272 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import SellForm from "../components/react/SellForm";
-import { Container, Row, Col } from "react-bootstrap";
+import PageHero from "../components/ui/PageHero.astro";
+import { site } from "../data/site";
+import { FaPhoneAlt, FaEnvelope, FaCamera, FaHandshake } from "react-icons/fa";
 
-const pageTitle = "Sell Your Car or Trade-In Knoxville TN | Cherokee Auto";
-const pageDescription = "Sell your car or trade in your vehicle in Knoxville, TN for a fair offer. Fast on-site appraisals on North Broadway at Cherokee Auto Sales. Apply now!";
-const canonicalUrl = "https://cherokeeautosalestn.com/sell-here";
-
-const faqs = [
-  {
-    question: "How do I sell my car or get a trade-in appraisal in Knoxville, TN?",
-    answer: "Submit your vehicle year, make, model, mileage, and contact details using our online form above, or visit Cherokee Auto Sales at 3423 North Broadway St, Knoxville, TN 37917 for a quick in-person appraisal."
-  },
-  {
-    question: "Can I trade in my current vehicle toward a Buy Here Pay Here down payment?",
-    answer: "Yes. You can apply your vehicle's trade-in value directly toward the down payment on any pre-owned car, truck, van, or SUV on our lot."
-  },
-  {
-    question: "What documents should I bring when selling or trading in a car in Tennessee?",
-    answer: "Please bring a valid government-issued photo ID or driver's license, your vehicle's Tennessee title (or current payoff/lien information), and all keys/remotes for the vehicle."
-  },
-  {
-    question: "Do I have to buy a car from Cherokee Auto Sales to sell my vehicle?",
-    answer: "No. While many Knoxville drivers trade in their vehicle toward a newer ride, we also evaluate quality used cars, trucks, and SUVs for direct purchase."
-  }
-];
-
-const sellSchema = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Service",
-      "name": "Sell Your Car & Trade-In Appraisals in Knoxville, TN",
-      "provider": {
-        "@id": "https://cherokeeautosalestn.com/#dealership"
-      },
-      "areaServed": {
-        "@type": "City",
-        "name": "Knoxville",
-        "addressRegion": "TN"
-      },
-      "description": pageDescription
-    },
-    {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://cherokeeautosalestn.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Sell Your Car", "item": canonicalUrl }
-      ]
-    },
-    {
-      "@type": "FAQPage",
-      "mainEntity": faqs.map((faq) => ({
-        "@type": "Question",
-        "name": faq.question,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": faq.answer
-        }
-      }))
-    }
-  ]
-};
+const crumbs = [{ name: "Sell Your Car", href: "/sell-here" }];
+// Existing destination for sell-your-car inquiries (the form opens the visitor's email app; nothing is stored on this site).
+const SELL_EMAIL = "alexisdelmonico@gmail.com";
+const thisYear = new Date().getFullYear() + 1;
 ---
 
 <Layout
-  title={pageTitle}
-  description={pageDescription}
-  canonicalUrl={canonicalUrl}
+  title="Sell Your Car in Knoxville, TN | Cherokee Auto Sales"
+  description="Want to sell your car in Knoxville? Send Cherokee Auto Sales your vehicle's year, make, model and mileage and our team will get back to you."
+  breadcrumbs={crumbs}
 >
-  <script type="application/ld+json" set:html={JSON.stringify(sellSchema)} />
+  <PageHero
+    breadcrumbs={crumbs}
+    title="Sell your car to"
+    highlight="Cherokee Auto Sales"
+    lead="Tell us about your vehicle and how to reach you. Our team will review the details and get back to you."
+  />
 
-  <section style="background: #022759; color: #fff; padding: 3rem 1rem 2rem; text-align: center;">
-    <Container>
-      <h1 style="font-size: clamp(1.75rem, 3.5vw, 2.75rem); font-weight: 700; margin-bottom: 0.75rem;">
-        Sell Your Car or Trade In Your Vehicle in Knoxville, TN
-      </h1>
-      <p style="max-width: 760px; margin: 0 auto; font-size: 1.05rem; opacity: 0.92;">
-        Get a fast, fair-market appraisal from Cherokee Auto Sales at 3423 North Broadway St. Apply your trade-in value toward a down payment or sell your pre-owned car, truck, or SUV directly to our local team.
-      </p>
-    </Container>
-  </section>
+  <section class="section">
+    <div class="container">
+      <div class="sell">
+        <div class="card sell__form-card">
+          <h2>Tell us about your car</h2>
+          <p class="sell__intro">
+            Submitting opens your email app with the details filled in, ready to send. If you have photos of your car,
+            attach them to the email.
+          </p>
 
-  <SellForm client:load />
+          <form id="sell-form" novalidate data-email={SELL_EMAIL}>
+            <div class="alert alert--error" id="sell-error" role="alert" hidden></div>
+            <div class="alert alert--success" id="sell-success" role="status" hidden>
+              Your email app should now be open with your car's details. Just press send. Nothing opened? Call us at
+              <a href={site.phone.href}>{site.phone.display}</a>.
+            </div>
 
-  <section style="padding: 2.5rem 1rem 3.5rem; background: #f8f9fa;">
-    <Container style={{ maxWidth: "960px" }}>
-      <h2 style="font-weight: 700; color: #022759; margin-bottom: 1.25rem; text-align: center;">
-        How Our Knoxville Car Buying &amp; Trade-In Process Works
-      </h2>
-      <Row className="g-4 mb-5">
-        <Col md={4}>
-          <div style="background: #fff; padding: 1.25rem; border-radius: 10px; height: 100%; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-            <h3 style="font-size: 1.15rem; font-weight: 700; color: #022759;">1. Submit Vehicle Details</h3>
-            <p style="margin: 0; color: #444;">Share your year, make, model, mileage, and contact info using the quick form above.</p>
-          </div>
-        </Col>
-        <Col md={4}>
-          <div style="background: #fff; padding: 1.25rem; border-radius: 10px; height: 100%; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-            <h3 style="font-size: 1.15rem; font-weight: 700; color: #022759;">2. Quick On-Site Appraisal</h3>
-            <p style="margin: 0; color: #444;">Bring your vehicle to 3423 North Broadway St in Knoxville for a straightforward inspection.</p>
-          </div>
-        </Col>
-        <Col md={4}>
-          <div style="background: #fff; padding: 1.25rem; border-radius: 10px; height: 100%; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-            <h3 style="font-size: 1.15rem; font-weight: 700; color: #022759;">3. Sell or Trade In</h3>
-            <p style="margin: 0; color: #444;">Accept a direct offer or apply your vehicle's value toward a lower down payment on your next ride.</p>
-          </div>
-        </Col>
-      </Row>
+            <div class="sell__grid">
+              <div class="field">
+                <label for="year">Year</label>
+                <input class="input" id="year" name="year" inputmode="numeric" maxlength="4" placeholder="e.g. 2015" autocomplete="off" data-year={thisYear} />
+                <span class="field-error" id="year-error"></span>
+              </div>
+              <div class="field">
+                <label for="make">Make <span aria-hidden="true">*</span></label>
+                <input class="input" id="make" name="make" required maxlength="40" placeholder="e.g. Toyota" autocomplete="off" />
+                <span class="field-error" id="make-error"></span>
+              </div>
+              <div class="field">
+                <label for="model">Model <span aria-hidden="true">*</span></label>
+                <input class="input" id="model" name="model" required maxlength="40" placeholder="e.g. Camry" autocomplete="off" />
+                <span class="field-error" id="model-error"></span>
+              </div>
+              <div class="field">
+                <label for="mileage">Mileage</label>
+                <input class="input" id="mileage" name="mileage" inputmode="numeric" maxlength="9" placeholder="e.g. 120,000" autocomplete="off" />
+                <span class="field-error" id="mileage-error"></span>
+              </div>
+              <div class="field">
+                <label for="color">Color</label>
+                <input class="input" id="color" name="color" maxlength="30" placeholder="e.g. Silver" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="phone">Phone number <span aria-hidden="true">*</span></label>
+                <input class="input" id="phone" name="phone" type="tel" required autocomplete="tel" placeholder="(865) 555-0123" aria-describedby="phone-error" />
+                <span class="field-error" id="phone-error"></span>
+              </div>
+            </div>
 
-      <h2 style="font-weight: 700; color: #022759; margin-bottom: 1rem;">
-        Frequently Asked Questions About Selling Your Car
-      </h2>
-      <div style="display: flex; flex-direction: column; gap: 1rem;">
-        {faqs.map((faq) => (
-          <div style="background: #fff; padding: 1.15rem 1.25rem; border-radius: 8px; border-left: 4px solid #eb0b2d;">
-            <h3 style="font-size: 1.05rem; font-weight: 700; color: #022759; margin-bottom: 0.4rem;">{faq.question}</h3>
-            <p style="margin: 0; color: #444;">{faq.answer}</p>
+            <label class="consent">
+              <input type="checkbox" name="optin" id="optin" />
+              <span>
+                By checking this box, you agree to receive SMS messages about financing options or information regarding
+                financing, marketing, or sales from Cherokee Auto Sales. Reply STOP to opt out at any time. For help text
+                865-687-7100. Message and data rates may apply. Messaging frequency may vary. See our
+                <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.
+              </span>
+            </label>
+
+            <button class="btn btn--primary btn--lg btn--block" type="submit"><FaEnvelope aria-hidden="true" /> Send My Car's Details</button>
+            <p class="sell__req"><span aria-hidden="true">*</span> Required</p>
+          </form>
+        </div>
+
+        <aside class="sell__aside">
+          <div class="sell__step">
+            <span class="icon-badge"><FaEnvelope aria-hidden="true" /></span>
+            <div><h3>1. Send the details</h3><p>Year, make, model, mileage and the best number to reach you.</p></div>
           </div>
-        ))}
+          <div class="sell__step">
+            <span class="icon-badge navy"><FaCamera aria-hidden="true" /></span>
+            <div><h3>2. Add photos</h3><p>Attach pictures of your car to the email so we can take a look.</p></div>
+          </div>
+          <div class="sell__step">
+            <span class="icon-badge"><FaHandshake aria-hidden="true" /></span>
+            <div><h3>3. We'll reach out</h3><p>Our team reviews your vehicle and contacts you to talk next steps.</p></div>
+          </div>
+          <div class="sell__call">
+            <p>Rather talk it through?</p>
+            <a class="btn btn--navy btn--block" href={site.phone.href}><FaPhoneAlt aria-hidden="true" /> {site.phone.display}</a>
+            <p class="sell__hint">Buying too? Trade-ins can go toward your down payment. Ask our team.</p>
+          </div>
+        </aside>
       </div>
-    </Container>
+    </div>
   </section>
 </Layout>
+
+<script>
+  const form = document.getElementById("sell-form") as HTMLFormElement | null;
+  const errorBox = document.getElementById("sell-error")!;
+  const success = document.getElementById("sell-success")!;
+
+  const val = (n: string) => ((form?.elements.namedItem(n) as HTMLInputElement)?.value || "").trim();
+  const setError = (name: string, msg: string) => {
+    const input = form?.elements.namedItem(name) as HTMLInputElement;
+    const out = document.getElementById(`${name}-error`);
+    if (!input || !out) return;
+    input.setAttribute("aria-invalid", msg ? "true" : "false");
+    out.textContent = msg;
+  };
+
+  form?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    success.hidden = true;
+    const errors: Record<string, string> = {};
+    const maxYear = Number((form.elements.namedItem("year") as HTMLInputElement).dataset.year);
+
+    if (!val("make")) errors.make = "Please enter the make.";
+    if (!val("model")) errors.model = "Please enter the model.";
+    const year = val("year");
+    if (year && (!/^\d{4}$/.test(year) || +year < 1950 || +year > maxYear)) errors.year = "Enter a 4-digit year.";
+    const miles = val("mileage").replace(/[,\s]/g, "");
+    if (miles && !/^\d{1,7}$/.test(miles)) errors.mileage = "Enter mileage as a number.";
+    const digits = val("phone").replace(/\D/g, "");
+    if (!val("phone")) errors.phone = "Please enter your phone number.";
+    else if (digits.length < 10 || digits.length > 11) errors.phone = "Enter a 10-digit phone number.";
+
+    ["make", "model", "year", "mileage", "phone"].forEach((n) => setError(n, errors[n] || ""));
+    const first = Object.keys(errors)[0];
+    if (first) {
+      errorBox.textContent = "Please fix the highlighted fields.";
+      errorBox.hidden = false;
+      (form.elements.namedItem(first) as HTMLInputElement).focus();
+      return;
+    }
+    errorBox.hidden = true;
+
+    const optin = (form.elements.namedItem("optin") as HTMLInputElement).checked;
+    const body = [
+      "Hi, I'd like to sell my car to you. Here are the details:",
+      "",
+      `Year: ${year}`,
+      `Make: ${val("make")}`,
+      `Model: ${val("model")}`,
+      `Mileage: ${val("mileage")}`,
+      `Color: ${val("color")}`,
+      `Phone: ${val("phone")}`,
+      "",
+      optin
+        ? "I would like to receive updates from Cherokee Auto Sales via text."
+        : "I do not want to receive updates from Cherokee Auto Sales via text.",
+    ].join("\n");
+    const subject = "Sell Car Info Form - Cherokee Auto Sales";
+    window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    (window as any).dataLayer?.push({ event: "sellFormSubmitted" });
+    success.hidden = false;
+    form.reset();
+  });
+</script>
+
+<style lang="scss">
+  .sell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+    align-items: start;
+    @media (min-width: 1000px) {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr);
+    }
+  }
+  .sell__form-card {
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    h2 {
+      font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem);
+    }
+    form {
+      display: grid;
+      gap: 1.25rem;
+      margin-top: 1.5rem;
+    }
+  }
+  .sell__intro {
+    margin-top: 0.5rem;
+  }
+  .sell__grid {
+    display: grid;
+    gap: 1.1rem 1.25rem;
+    @media (min-width: 600px) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .field-error:empty {
+    display: none;
+  }
+  .consent {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding: 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    font-size: var(--fs-xs);
+    line-height: 1.6;
+    color: var(--ink-2);
+    cursor: pointer;
+    input {
+      margin-top: 0.2rem;
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      accent-color: var(--red-600);
+    }
+  }
+  .sell__req {
+    font-size: var(--fs-xs);
+    color: var(--muted);
+    text-align: center;
+  }
+  .sell__aside {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .sell__step {
+    display: flex;
+    gap: 1rem;
+    .icon-badge {
+      flex-shrink: 0;
+      margin: 0;
+    }
+    h3 {
+      font-family: var(--font-body);
+      font-size: 1.05rem;
+      margin-bottom: 0.2rem;
+    }
+    p {
+      color: var(--muted);
+      font-size: var(--fs-sm);
+    }
+  }
+  .sell__call {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.4rem;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    p {
+      font-weight: 650;
+      color: var(--navy-900);
+    }
+    .sell__hint {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: var(--fs-xs);
+    }
+  }
+</style>

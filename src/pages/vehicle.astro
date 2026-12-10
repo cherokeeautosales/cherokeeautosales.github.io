@@ -3,17 +3,21 @@ import Layout from "../layouts/Layout.astro";
 import VehicleDetail from "../components/react/VehicleDetail";
 ---
 
+<!--
+  Hash-based routing: /vehicle#<stock-number-or-slug>. The React island reads
+  window.location.hash and loads the vehicle from Firestore client-side.
+  The page itself is a shell, so it is kept out of the search index.
+-->
 <Layout
-  title="Vehicle Details | Cherokee Auto Sales TN"
-  description="View vehicle specifications, mileage, and in-house financing options at Cherokee Auto Sales in Knoxville, TN."
-  noindex={true}
+  title="Vehicle Details | Cherokee Auto Sales Knoxville"
+  description="Vehicle details, photos and Buy Here Pay Here financing at Cherokee Auto Sales, 3423 North Broadway, Knoxville, TN."
+  noindex
 >
-  <div style="padding: 20px;">
-    {/*
-      Hash-based routing:
-      Navigate to /vehicle#<slug> and the React component will read window.location.hash
-      to load the correct vehicle client-side.
-    */}
-    <VehicleDetail client:only="react" />
-  </div>
+  <section class="section section--tight">
+    <!-- Reserve a screen of height: the island renders only in the browser, and without
+         this the footer jumps down twice (spinner, then vehicle), a large layout shift. -->
+    <div class="container" style="min-height:100svh">
+      <VehicleDetail client:only="react" />
+    </div>
+  </section>
 </Layout>

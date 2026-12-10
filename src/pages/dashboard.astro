@@ -3,13 +3,24 @@ import { firebaseConfig } from "../../key.js";
 import App from "../dashboard/App.tsx";
 ---
 
-<!DOCTYPE html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8" />
+    <title>Staff Dashboard | Cherokee Auto Sales</title>
     <meta name="robots" content="noindex, nofollow" />
-    <title>Dealer Dashboard | Cherokee Auto Sales TN</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <script is:inline>
+      (function () {
+        try {
+          var raw = JSON.parse(localStorage.getItem("cherokee-dash-prefs") || "{}");
+          var pref = raw.theme || "system";
+          var dark = pref === "dark" || (pref === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+          if (raw.density) document.documentElement.dataset.density = raw.density;
+        } catch (e) {}
+      })();
+    </script>
     <link rel="stylesheet" href="/dashboard.css" type="text/css" />
   </head>
   <body>

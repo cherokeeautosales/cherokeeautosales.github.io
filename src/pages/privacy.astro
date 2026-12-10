@@ -1,19 +1,22 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import {Content as PrivacyPolicy} from '../../privacy.md';
-import { Container } from 'react-bootstrap';
----
-<style>
+import Layout from "../layouts/Layout.astro";
+import PageHero from "../components/ui/PageHero.astro";
+import { Content as PrivacyPolicy } from "../../privacy.md";
 
-</style>
+const crumbs = [{ name: "Privacy Policy", href: "/privacy" }];
+---
+
 <Layout
-  title="Privacy Policy & Terms | Cherokee Auto Sales Knoxville TN"
-  description="Read Cherokee Auto Sales TN privacy policy, SMS communication terms, and customer data practices for our Knoxville, TN used car dealership."
-  canonicalUrl="https://cherokeeautosalestn.com/privacy"
+  title="Privacy Policy & SMS Terms | Cherokee Auto Sales"
+  description="How Cherokee Auto Sales in Knoxville, TN collects, uses and protects your personal information and SMS communications."
+  breadcrumbs={crumbs}
 >
-    <section class="hero-section">
-        <Container>
+  <PageHero breadcrumbs={crumbs} title={"Privacy Policy & Terms"} lead="How we collect, use and protect your information, and the terms for our SMS communications." />
+  <section class="section">
+    <div class="container container--narrow">
+      <article class="prose">
         <PrivacyPolicy />
-        </Container>
-    </section>
+      </article>
+    </div>
+  </section>
 </Layout>

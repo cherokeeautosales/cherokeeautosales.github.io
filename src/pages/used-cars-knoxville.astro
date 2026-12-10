@@ -1,130 +1,79 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import { Container, Row, Col } from 'react-bootstrap';
+import Layout from "../layouts/Layout.astro";
+import PageHero from "../components/ui/PageHero.astro";
+import LocationBlock from "../components/ui/LocationBlock.astro";
+import CtaBand from "../components/ui/CtaBand.astro";
+import { InventoryCards } from "../components/react/InventoryCards";
+import { fetchVehiclesSafe } from "../lib/vehicles";
+import { site } from "../data/site";
+import { FaFileSignature, FaPhoneAlt, FaShieldAlt, FaOilCan, FaHandshake } from "react-icons/fa";
 
-const pageTitle = "Used Cars, Trucks & SUVs Knoxville TN | Cherokee Auto Sales";
-const pageDescription = "Shop dependable pre-owned cars, pickup trucks, vans, and SUVs in Knoxville, TN at Cherokee Auto Sales. Flexible Buy Here Pay Here financing & low down payments.";
-const canonicalUrl = "https://cherokeeautosalestn.com/used-cars-knoxville";
-
-const faqs = [
-  {
-    question: "What types of used vehicles does Cherokee Auto Sales carry in Knoxville, TN?",
-    answer: "We stock a wide selection of inspected pre-owned sedans, coupes, pickup trucks, family SUVs, and minivans at our North Broadway lot in Knoxville, TN."
-  },
-  {
-    question: "Do I need good credit to buy a used car at Cherokee Auto Sales?",
-    answer: "No. With our in-house Buy Here Pay Here (BHPH) financing, we review your current income and stability rather than relying solely on credit scores."
-  },
-  {
-    question: "Are vehicle history reports and service contracts available?",
-    answer: "Yes. We provide vehicle history information, include two complimentary oil changes on vehicle purchases, and offer an optional 12-month / 12,000-mile vehicle service contract at an additional fee."
-  },
-  {
-    question: "Where is Cherokee Auto Sales located?",
-    answer: "Visit us at 3423 North Broadway St, Knoxville, TN 37917, or call (865) 687-7100 Monday–Friday 9:00 AM–6:00 PM and Saturday 9:00 AM–3:00 PM."
-  }
-];
-
-const usedCarsSchema = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Service",
-      "name": "Pre-Owned Cars, Trucks & SUVs Sales in Knoxville, TN",
-      "provider": { "@id": "https://cherokeeautosalestn.com/#dealership" },
-      "areaServed": [
-        { "@type": "City", "name": "Knoxville", "addressRegion": "TN" },
-        { "@type": "City", "name": "Alcoa", "addressRegion": "TN" },
-        { "@type": "City", "name": "Maryville", "addressRegion": "TN" },
-        { "@type": "City", "name": "Oak Ridge", "addressRegion": "TN" },
-        { "@type": "City", "name": "Powell", "addressRegion": "TN" }
-      ],
-      "description": pageDescription
-    },
-    {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://cherokeeautosalestn.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Used Cars Knoxville TN", "item": canonicalUrl }
-      ]
-    },
-    {
-      "@type": "FAQPage",
-      "mainEntity": faqs.map((faq) => ({
-        "@type": "Question",
-        "name": faq.question,
-        "acceptedAnswer": { "@type": "Answer", "text": faq.answer }
-      }))
-    }
-  ]
-};
+const crumbs = [{ name: "Used Cars Knoxville", href: "/used-cars-knoxville" }];
+const initialVehicles = await fetchVehiclesSafe();
 ---
 
 <Layout
-  title={pageTitle}
-  description={pageDescription}
-  canonicalUrl={canonicalUrl}
+  title="Used Cars for Sale in Knoxville, TN | Cherokee Auto Sales"
+  description="Browse used cars, trucks, vans & SUVs for sale at Cherokee Auto Sales in Knoxville, TN. Buy Here Pay Here financing on every vehicle we sell."
+  breadcrumbs={crumbs}
+  schema={[
+    {
+      "@type": "CollectionPage",
+      "@id": `${site.url}/used-cars-knoxville#page`,
+      name: "Used cars for sale in Knoxville, TN",
+      url: `${site.url}/used-cars-knoxville`,
+      about: { "@id": `${site.url}/#dealership` },
+    },
+  ]}
 >
-  <script type="application/ld+json" set:html={JSON.stringify(usedCarsSchema)} />
+  <PageHero
+    breadcrumbs={crumbs}
+    title="Used cars for sale in"
+    highlight="Knoxville, TN"
+    lead="Hand-picked pre-owned cars, pickups, vans and SUVs, all available with Buy Here Pay Here in-house financing. Inventory changes often; call us if you don't see what you're looking for."
+  >
+    <div class="btn-row">
+      <a class="btn btn--primary btn--lg" href="/#get-qualified"><FaFileSignature aria-hidden="true" /> Get Pre-Qualified</a>
+      <a class="btn btn--ghost-light btn--lg" href={site.phone.href}><FaPhoneAlt aria-hidden="true" /> {site.phone.display}</a>
+    </div>
+    <ul class="inv-perks">
+      <li><FaHandshake aria-hidden="true" /> In-house financing</li>
+      <li><FaShieldAlt aria-hidden="true" /> 12 mo / 12,000 mi service contract available</li>
+      <li><FaOilCan aria-hidden="true" /> 2 free oil changes</li>
+    </ul>
+  </PageHero>
 
-  <section style="background: #022759; color: #fff; padding: 3.5rem 1rem 2.75rem; text-align: center;">
-    <Container>
-      <h1 style="font-size: clamp(1.85rem, 3.8vw, 2.9rem); font-weight: 700; margin-bottom: 0.75rem;">
-        Quality Used Cars, Trucks &amp; SUVs in Knoxville, TN
-      </h1>
-      <p style="max-width: 780px; margin: 0 auto 1.5rem; font-size: 1.08rem; opacity: 0.92;">
-        Explore inspected pre-owned vehicles at Cherokee Auto Sales on North Broadway. Enjoy affordable down payments, in-house Buy Here Pay Here financing, and 2 complimentary oil changes on your purchase.
-      </p>
-      <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
-        <a href="/#inventory" class="btn btn-danger btn-lg">Browse Live Inventory</a>
-        <a href="https://cherokeeautosalestn.neoverify.com/quick_credit" target="_blank" class="btn btn-outline-light btn-lg">Get Pre-Qualified</a>
-      </div>
-    </Container>
+  <section class="section section--alt" id="inventory">
+    <div class="container">
+      <h2 class="sr-only">Available vehicles</h2>
+      <InventoryCards client:load controls initialVehicles={initialVehicles} />
+    </div>
   </section>
 
-  <section style="padding: 3rem 1rem;">
-    <Container style={{ maxWidth: "1040px" }}>
-      <h2 style="font-weight: 700; color: #022759; margin-bottom: 1.5rem; text-align: center;">
-        Pre-Owned Vehicle Categories on Our Knoxville Lot
-      </h2>
-      <Row className="g-4 mb-5">
-        <Col md={6} lg={3}>
-          <div style="background: #f8f9fa; padding: 1.25rem; border-radius: 10px; height: 100%; border-top: 4px solid #022759;">
-            <h3 style="font-size: 1.15rem; font-weight: 700; color: #022759;">Used Sedans &amp; Coupes</h3>
-            <p style="margin: 0; color: #444;">Fuel-efficient daily commuters inspected for safety, comfort, and reliability.</p>
-          </div>
-        </Col>
-        <Col md={6} lg={3}>
-          <div style="background: #f8f9fa; padding: 1.25rem; border-radius: 10px; height: 100%; border-top: 4px solid #eb0b2d;">
-            <h3 style="font-size: 1.15rem; font-weight: 700; color: #022759;">Used Pickup Trucks</h3>
-            <p style="margin: 0; color: #444;">Dependable 4x4 and work-ready trucks built for East Tennessee jobs and hauling.</p>
-          </div>
-        </Col>
-        <Col md={6} lg={3}>
-          <div style="background: #f8f9fa; padding: 1.25rem; border-radius: 10px; height: 100%; border-top: 4px solid #022759;">
-            <h3 style="font-size: 1.15rem; font-weight: 700; color: #022759;">Pre-Owned SUVs</h3>
-            <p style="margin: 0; color: #444;">Spacious family crossovers and SUVs with versatile cargo space and modern features.</p>
-          </div>
-        </Col>
-        <Col md={6} lg={3}>
-          <div style="background: #f8f9fa; padding: 1.25rem; border-radius: 10px; height: 100%; border-top: 4px solid #eb0b2d;">
-            <h3 style="font-size: 1.15rem; font-weight: 700; color: #022759;">In-House Financing</h3>
-            <p style="margin: 0; color: #444;">Flexible weekly or bi-weekly <a href="/buy-here-pay-here-knoxville-tn">Buy Here Pay Here</a> plans for all credit backgrounds.</p>
-          </div>
-        </Col>
-      </Row>
-
-      <h2 style="font-weight: 700; color: #022759; margin-bottom: 1rem;">
-        Frequently Asked Questions
-      </h2>
-      <div style="display: flex; flex-direction: column; gap: 1rem;">
-        {faqs.map((faq) => (
-          <div style="background: #f8f9fa; padding: 1.15rem 1.25rem; border-radius: 8px; border-left: 4px solid #022759;">
-            <h3 style="font-size: 1.05rem; font-weight: 700; color: #022759; margin-bottom: 0.4rem;">{faq.question}</h3>
-            <p style="margin: 0; color: #444;">{faq.answer}</p>
-          </div>
-        ))}
-      </div>
-    </Container>
-  </section>
+  <CtaBand
+    title="Found one you like?"
+    text="Start your purchase online or call us to schedule a test drive. In most cases you can drive home the same day."
+  />
+  <LocationBlock alt />
 </Layout>
+
+<style lang="scss">
+  .inv-perks {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.5rem;
+    margin-top: 1.75rem;
+    font-size: var(--fs-sm);
+    color: #d6e0ef;
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    svg {
+      color: #ff6b81;
+    }
+  }
+</style>
