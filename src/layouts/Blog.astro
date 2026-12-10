@@ -1,164 +1,87 @@
 ---
-import type { ImageMetadata } from "astro";
-import { Image } from "astro:assets";
-import Layout from "./Layout.astro";
-import PageHero from "../components/ui/PageHero.astro";
-import BlogMenu from "../components/pieces/BlogMenu.astro";
-import { site } from "../data/site";
-import { FaPhoneAlt, FaFileSignature } from "react-icons/fa";
+import "bootstrap/dist/css/bootstrap.min.css";
+import "../styles/style.scss";
+import "../styles/blog.scss";
 
-interface Props {
-  title: string;
-  description: string;
-  slug: string;
-  thumbnail?: string;
-  metaTitle?: string;
-  pubDate?: Date;
-  cover?: ImageMetadata;
-  /** Single cover image URL (posts written in the dashboard). */
-  coverUrl?: string;
-  coverAlt?: string;
-}
-const { title, description, slug, thumbnail, metaTitle, pubDate, cover, coverUrl, coverAlt } = Astro.props;
-const published = pubDate?.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
-const url = `${site.url}/blog/${slug}`;
-const crumbs = [
-  { name: "Blog", href: "/blog" },
-  { name: title, href: `/blog/${slug}` },
-];
----
+import Head from "../components/layout/Head.astro";
+import NavBar from "../components/layout/NavBar.astro";
+import Footer from "../components/layout/Footer.astro";
+import { Col, Container, Row } from "react-bootstrap";
 
-<Layout
-  title={metaTitle ?? `${title} | Cherokee Auto Sales TN`}
-  description={description}
-  image={thumbnail}
-  ogType="article"
-  breadcrumbs={crumbs}
-  schema={[
+const { title, description, thumbnail } = Astro.props;
+const siteBase = "https://cherokeeautosalestn.com";
+const cleanPath = Astro.url.pathname.replace(/\/$/, "");
+const pageUrl = `${siteBase}${cleanPath || "/"}`;
+
+const blogSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
     {
       "@type": "BlogPosting",
-      "@id": `${url}#article`,
-      headline: title,
-      description,
-      url,
-      mainEntityOfPage: url,
-      inLanguage: "en-US",
-      author: { "@id": `${site.url}/#dealership` },
-      publisher: { "@id": `${site.url}/#dealership` },
-      ...(thumbnail ? { image: new URL(thumbnail, site.url).href } : {}),
-      ...(pubDate ? { datePublished: pubDate.toISOString().slice(0, 10) } : {}),
+      "headline": title,
+      "description": description,
+      "url": pageUrl,
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": pageUrl
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "Cherokee Auto Sales TN",
+        "url": siteBase
+      },
+      "publisher": {
+        "@id": "https://cherokeeautosalestn.com/#dealership"
+      }
     },
-  ]}
->
-  <PageHero breadcrumbs={crumbs} title={title} lead={description} />
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": `${siteBase}/` },
+        { "@type": "ListItem", "position": 2, "name": "Blog", "item": `${siteBase}/#blog` },
+        { "@type": "ListItem", "position": 3, "name": title, "item": pageUrl }
+      ]
+    }
+  ]
+};
+---
 
-  <section class="section">
-    <div class="container">
-      <div class="post">
-        <article class="prose">
-          {published && <p class="post__date">Published <time datetime={pubDate!.toISOString().slice(0, 10)}>{published}</time></p>}
-          {
-            cover && (
-              <Image
-                class="post__cover"
-                src={cover}
-                widths={[640, 960, 1320]}
-                sizes="(min-width: 1100px) 760px, 100vw"
-                width={960}
-                height={540}
-                fit="cover"
-                format="webp"
-                loading="eager"
-                alt={coverAlt ?? title}
-                fetchpriority="high"
-                decoding="async"
-              />
-            )
-          }
-          {
-            !cover && coverUrl && (
-              <img
-                class="post__cover"
-                src={coverUrl}
-                width="1320"
-                height="743"
-                alt={coverAlt}
-                fetchpriority="high"
-                decoding="async"
-              />
-            )
-          }
-          <slot />
-        </article>
-        <aside class="post__aside">
-          <div class="post__cta">
-            <h2>Get pre-qualified with in-house financing</h2>
-            <p>No credit, low credit or past bankruptcy? We finance you directly.</p>
-            <a class="btn btn--primary btn--block" href="/#get-qualified"><FaFileSignature aria-hidden="true" /> Get Pre-Qualified</a>
-            <a class="btn btn--ghost-light btn--block" href={site.phone.href}><FaPhoneAlt aria-hidden="true" /> {site.phone.display}</a>
-          </div>
-        </aside>
-      </div>
-    </div>
-  </section>
-
-  <section class="section section--alt">
-    <div class="container">
-      <h2 style="margin-bottom:1.75rem">More from the blog</h2>
-      <BlogMenu standalone={false} titleTag="h3" exclude={slug} />
-    </div>
-  </section>
-</Layout>
-
-<style lang="scss">
-  .post__date {
-    margin: 0 0 1rem;
-    color: var(--muted);
-    font-size: var(--fs-sm);
-  }
-  .post__cover {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    margin: 0 0 2rem;
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-sm);
-  }
-  .post {
-    display: grid;
-    gap: 3rem;
-    @media (min-width: 1000px) {
-      grid-template-columns: minmax(0, 1fr) 320px;
-      gap: 4rem;
-    }
-    .prose {
-      max-width: 72ch;
-    }
-  }
-  .post__aside {
-    @media (min-width: 1000px) {
-      position: sticky;
-      top: calc(var(--header-h) + 1.5rem);
-      align-self: start;
-    }
-  }
-  .post__cta {
-    display: grid;
-    gap: 0.75rem;
-    padding: 1.6rem;
-    border-radius: var(--radius);
-    background: var(--navy-900);
-    color: #b9c7dc;
-    box-shadow: var(--shadow-lg);
-    h2 {
-      color: #fff;
-      font-size: 1.6rem;
-    }
-    p {
-      font-size: var(--fs-sm);
-      margin-bottom: 0.5rem;
-    }
-  }
-</style>
+<!DOCTYPE html>
+<html lang="en">
+  <Head
+    title=`${title} | Cherokee Auto Sales TN`
+    description={description}
+    image={thumbnail}
+  />
+  <body
+    style={{
+      minHeight: "100vh",
+      display: "flex",
+      flexDirection: "column",
+    }}
+  >
+    <NavBar />
+    <main
+      style={{
+        flexGrow: 1,
+      }}
+    >
+      <script type="application/ld+json" set:html={JSON.stringify(blogSchema)} />
+      <Container style={{ padding: "2rem" }}>
+        <Row className="justify-content-center align-items-center">
+          <Col style={{
+            minWidth: "min(300px, 100%)",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            gap: "1rem",
+            padding: "1rem",
+        }}>
+            <h1>{title}</h1>
+            <slot />
+          </Col>
+        </Row>
+    </main>
+    <Footer />
+  </body>
+</html>

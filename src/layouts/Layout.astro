@@ -1,17 +1,10 @@
 ---
-import "../styles/global.scss";
-import "../styles/motion.scss";
+import "bootstrap/dist/css/bootstrap.min.css";
+import "../styles/style.scss";
 
 import Head from "../components/layout/Head.astro";
-import SiteHeader from "../components/layout/SiteHeader.astro";
-import SiteFooter from "../components/layout/SiteFooter.astro";
-import MobileCta from "../components/layout/MobileCta.astro";
-import { site } from "../data/site";
-
-export interface Crumb {
-  name: string;
-  href: string;
-}
+import NavBar from "../components/layout/NavBar.astro";
+import Footer from "../components/layout/Footer.astro";
 
 interface Props {
   title?: string;
@@ -19,10 +12,6 @@ interface Props {
   image?: string;
   canonicalUrl?: string;
   noindex?: boolean;
-  ogType?: "website" | "article";
-  /** Trail after "Home"; adds BreadcrumbList structured data. */
-  breadcrumbs?: Crumb[];
-  schema?: Record<string, unknown>[];
 }
 
 const {
@@ -30,28 +19,11 @@ const {
   description = "Knoxville's premier used car dealer. Cherokee Auto Sales offers dependable pre-owned vehicles, easy in-house financing & low down payments.",
   image,
   canonicalUrl,
-  noindex,
-  ogType,
-  breadcrumbs,
-  schema = [],
+  noindex = false,
 } = Astro.props;
-
-const pageSchema = [...schema];
-if (breadcrumbs?.length) {
-  const trail = [{ name: "Home", href: "/" }, ...breadcrumbs];
-  pageSchema.push({
-    "@type": "BreadcrumbList",
-    itemListElement: trail.map((c, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      name: c.name,
-      item: new URL(c.href, site.url).href.replace(/\/$/, "") || site.url,
-    })),
-  });
-}
 ---
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <Head
     title={title}
@@ -59,20 +31,22 @@ if (breadcrumbs?.length) {
     image={image}
     canonicalUrl={canonicalUrl}
     noindex={noindex}
-    ogType={ogType}
-    schema={pageSchema}
   />
-  <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-    <SiteHeader />
-    <main id="main" tabindex="-1">
+  <body
+    style={{
+      minHeight: "100vh",
+      display: "flex",
+      flexDirection: "column",
+    }}
+  >
+    <NavBar />
+    <main
+      style={{
+        flexGrow: 1,
+      }}
+    >
       <slot />
     </main>
-    <SiteFooter />
-    <MobileCta />
-
-    <script>
-      import "../scripts/motion";
-    </script>
+    <Footer />
   </body>
 </html>
