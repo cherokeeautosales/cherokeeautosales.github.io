@@ -1,59 +1,112 @@
 ---
-import { getAllPosts } from "../../lib/posts";
-import { FaArrowRight } from "react-icons/fa";
-import PostCard from "./PostCard.astro";
+import { getCollection } from 'astro:content';
+import { Container, Row, Col } from 'react-bootstrap';
+import * as Icons from "react-icons/fa";
 
-interface Props {
-  /** Render the section wrapper and heading (homepage) or only the grid (blog index, article footer). */
-  standalone?: boolean;
-  limit?: number;
-  /** Heading level for card titles: h2 on the blog index, h3 when the grid sits under another h2. */
-  titleTag?: "h2" | "h3";
-  /** Slug of the article being read, so "More from the blog" does not repeat it. */
-  exclude?: string;
-}
-const { standalone = true, limit, titleTag, exclude } = Astro.props;
-const tag = titleTag ?? (standalone ? "h3" : "h2");
-// Newest first (file posts and dashboard posts together).
-const posts = (await getAllPosts()).filter((p) => p.slug !== exclude);
-const list = limit ? posts.slice(0, limit) : posts;
+const allBlogPosts = await getCollection('blog');
 ---
-
-{
-  standalone ? (
-    <section class="section section--alt" id="blog">
-      <div class="container">
-        <div class="blog-head">
-          <div class="section-head" style="margin-bottom:0">
-            <h2>Car buying &amp; maintenance tips</h2>
-          </div>
-          <a class="text-link" href="/blog">
-            All articles <FaArrowRight aria-hidden="true" />
-          </a>
-        </div>
-        <div class="grid grid--3">
-          {list.map((post) => (
-            <PostCard post={post} titleTag={tag} />
-          ))}
-        </div>
-      </div>
-    </section>
-  ) : (
-    <div class="grid grid--3">
-      {list.map((post) => (
-        <PostCard post={post} titleTag={tag} />
-      ))}
-    </div>
-  )
+<style lang="scss">
+.blog-section {
+    background: var(--white);
 }
 
-<style lang="scss">
-  .blog-head {
+.blog-container {
+    padding: 2rem;
+}
+
+.blog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+
+    @media screen and (max-width: 768px) {
+        justify-items: center;
+    }
+}
+
+.blog-post {
+    aspect-ratio: 1;
+    border: 1px solid #ddd;
+    max-width: 300px;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 1rem 2rem;
-    margin-bottom: 2rem;
-  }
+    justify-content: center;
+    align-items: center;
+    background: var(--dark-blue);
+    position: relative;
+    border-radius: 20px;
+    padding: 1rem;
+    transition: transform 0.2s;
+
+    &:hover {
+        transform: scale(1.05);
+        filter: brightness(1.1);
+        cursor: pointer;
+    }
+}
+
+.blog-post a {
+    text-decoration: none;
+    color: white;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.5rem;
+}
+
+.blog-post-icon {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    width: 100%;
+}
+
+.blog-post-icon svg {
+    font-size: 200px;
+    color: rgba(255, 255, 255, 0.1);
+}
 </style>
+
+<section class="blog-section" id="blog">
+    <Container>
+      <Row className="justify-content-center align-items-center">
+        <Col>
+            <h2>Blog:</h2>
+            <div class="blog-grid">
+                {allBlogPosts.map((post, index) => {
+                    //@ts-ignore - This is a dynamic import
+                    const IconComponent = Icons[post.data.icon] ?? Icons.FaCar;
+                    return (
+                        <div
+                            class="blog-post"
+                            id={`post-${index}`}
+                        >
+                            <a href={`blog/${post.slug}`}>
+                                {post.data.title}
+                            </a>
+                            <div class="blog-post-icon">
+                                {IconComponent && <IconComponent />}
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+            <br/>
+        </Col>
+      </Row>
+    </Container>
+</section>
+
+<script>
+    document.querySelectorAll('.blog-post').forEach(post => {
+        post.addEventListener('click', () => {
+            const href = post.querySelector('a')?.getAttribute('href');
+            window.location.href = href || '/';
+        });
+    });
+</script>
