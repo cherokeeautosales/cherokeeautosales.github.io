@@ -1,8 +1,7 @@
 ---
 title: What does "Buy Here Pay Here" Mean?
-description: "What does Buy Here Pay Here mean? Learn how in-house car financing works, who it helps and what to expect at Cherokee Auto Sales in Knoxville, TN."
+description: Learn what "buy here pay here" means and how it can help you purchase a car.
 icon: FaMoneyBillWave
-cover: ../../assets/blog/buy-here-pay-here.jpg
 ---
 
 ## Understanding "Buy Here Pay Here"
@@ -13,7 +12,7 @@ If you're looking to purchase a car but have less-than-perfect credit, a "Buy He
 
 "Buy Here Pay Here" refers to a type of car dealership that offers both the vehicle and the financing in-house. Unlike traditional dealerships, where you secure a loan through a bank or credit union, BHPH dealerships handle the entire financing process on-site.
 
-<img src="/images/blog/bhph/cherokee.jpg" alt="BHPH Dealership" width="480" height="360" loading="eager" decoding="async" />
+![BHPH Dealership](/images/blog/bhph/cherokee.jpg)
 
 ### How Does BHPH Work?
 
@@ -31,9 +30,9 @@ BHPH dealerships typically have less stringent credit requirements, making it ea
 
 With BHPH, you can choose a car and secure financing all in one place, saving you time and hassle. There's no need to shop around for a loan from a bank or credit union.
 
-#### Build Credit
+#### Consistent Payment Habits
 
-Making timely payments on your BHPH loan can help improve your credit score. This is a great opportunity to rebuild your credit while enjoying the benefits of a reliable vehicle.
+Making timely payments on your BHPH loan helps build a reliable payment track record. Note that Buy Here Pay Here financing does not automatically boost your credit score unless payments are reported to credit bureaus, so always ask your dealership about their reporting practices.
 
 <!-- ![Car Financing](/public/images/blog/bhph/financing.jpg) -->
 
@@ -43,12 +42,12 @@ Making timely payments on your BHPH loan can help improve your credit score. Thi
 2. **Read the Contract Carefully**: Understand all terms and conditions before signing.
 3. **Stay Communicative**: Maintain open communication with the dealership, especially if you're facing financial difficulties.
 
-<img src="/images/blog/bhph/happyguy.jpg" alt="Happy Car Owner" width="2000" height="1000" loading="lazy" decoding="async" />
+![Happy Car Owner](/images/blog/bhph/happyguy.jpg)
 
 ### Conclusion
 
 "Buy Here Pay Here" dealerships can be an excellent option for those needing a vehicle but struggling with credit issues. By understanding the benefits and carefully considering your options, you can make an informed decision that suits your financial situation.
 
-Remember, BHPH provides an opportunity to get behind the wheel and rebuild your credit simultaneously. It's a convenient and accessible way to secure reliable transportation.
+Remember, BHPH provides a practical, accessible way to secure reliable transportation and manage your budget directly with the dealership.
 
-<img src="/images/blog/bhph/happy.webp" alt="Drive Away" width="1024" height="1024" loading="lazy" decoding="async" />
+![Drive Away](/images/blog/bhph/happy.webp)
