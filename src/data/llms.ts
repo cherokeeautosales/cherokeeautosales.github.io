@@ -1,8 +1,8 @@
 // Keep Markdown discovery links aligned with the plugin's page exclusions.
 export const excludedMarkdownPages = [
-  'dashboard', // Staff-only inventory manager.
-  'vehicle', // Client-rendered shell; vehicle data loads from the hash.
-  '404',
+  'dashboard',
+  'vehicle',
+  'blog', // This route redirects to the home page's blog section.
 ];
 
 export function markdownPath(pathname: string, base: string): string | undefined {
